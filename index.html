@@ -3,662 +3,898 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ToprakBadge Studio — By Toprak Özgeç</title>
+  <title>ToprakBadge Studio OS v3.0 — By Toprak Özgeç</title>
   <style>
     :root {
-      --bg: #0c0914;
-      --surface: #151022;
-      --surface-2: #1f1733;
-      --gold: #d4af37;
-      --gold-soft: #f5d76e;
-      --text: #f5f3fa;
-      --muted: #b5adc9;
-      --border: rgba(212, 175, 55, 0.24);
-      --danger: #e5536b;
+      --bg: #07060d;
+      --rail: #0d0a18;
+      --panel: rgba(20, 15, 36, 0.78);
+      --panel-strong: rgba(29, 21, 51, 0.92);
+      --gold: #d9b44a;
+      --gold-2: #ffe594;
+      --accent: #8b5cf6;
+      --cyan: #22d3ee;
+      --text: #f7f5fc;
+      --muted: #a9a0c2;
+      --line: rgba(255, 255, 255, 0.09);
+      --gold-line: rgba(217, 180, 74, 0.34);
+      --danger: #fb7185;
+      --ok: #34d399;
     }
     * { box-sizing: border-box; }
+    html, body { height: 100%; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at 20% 0%, #2a1446 0%, var(--bg) 60%);
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(900px 520px at 12% -5%, rgba(139, 92, 246, 0.24), transparent 60%),
+        radial-gradient(760px 480px at 88% 8%, rgba(217, 180, 74, 0.16), transparent 60%),
+        var(--bg);
       color: var(--text);
-      min-height: 100vh;
       display: flex;
       flex-direction: column;
+      overflow-x: hidden;
     }
+
+    /* Top Command Bar */
     .topbar {
+      height: 60px;
+      padding: 0 18px;
       display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 18px;
-      background: rgba(15, 11, 26, 0.9);
-      border-bottom: 1px solid var(--border);
+      gap: 12px;
+      background: rgba(9, 7, 17, 0.84);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line);
       position: sticky;
       top: 0;
-      z-index: 20;
-      backdrop-filter: blur(10px);
+      z-index: 40;
     }
-    .brand { display: flex; align-items: baseline; gap: 10px; }
-    .brand h1 { margin: 0; font-size: 1.15rem; color: var(--gold); }
-    .brand span { font-size: .8rem; color: var(--muted); }
-    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .pill {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      padding: 7px 12px;
-      border-radius: 10px;
-      font-size: .82rem;
-      font-weight: 600;
-      cursor: pointer;
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 11px;
+      background: conic-gradient(from 140deg, var(--gold), var(--accent), var(--cyan), var(--gold));
+      display: grid; place-items: center; color: #090710; font-weight: 900; font-size: .95rem;
+      box-shadow: 0 0 22px rgba(217, 180, 74, 0.28);
     }
-    .pill.gold { background: var(--gold); color: #120c1d; border-color: var(--gold); }
-    .pill.danger { border-color: rgba(229, 83, 107, 0.5); color: #ff9eb0; }
-    .ver {
-      cursor: pointer;
-      font-size: .78rem;
-      color: var(--gold-soft);
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: rgba(212, 175, 55, 0.12);
-      border: 1px solid var(--border);
-      user-select: none;
+    .brand-title { font-weight: 800; font-size: .98rem; letter-spacing: .01em; }
+    .brand-sub { font-size: .74rem; color: var(--muted); }
+    .cmd-trigger {
+      display: flex; align-items: center; gap: 8px;
+      padding: 7px 12px; border-radius: 10px;
+      border: 1px solid var(--line); background: rgba(255,255,255,.04);
+      color: var(--muted); font-size: .8rem; cursor: pointer;
     }
-    .workspace {
+    .cmd-trigger kbd {
+      font-family: ui-monospace, monospace; font-size: .7rem;
+      padding: 2px 6px; border-radius: 6px; background: rgba(255,255,255,.08); color: var(--text);
+    }
+    .top-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--line); background: var(--panel-strong); color: var(--text);
+      padding: 7px 11px; border-radius: 10px; font-size: .8rem; font-weight: 600;
+      cursor: pointer; transition: .15s ease; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--gold-line); transform: translateY(-1px); }
+    .btn:disabled { opacity: .4; cursor: not-allowed; }
+    .btn.primary {
+      background: linear-gradient(135deg, var(--gold-2), var(--gold));
+      color: #110c1b; border-color: transparent; font-weight: 700;
+    }
+    .btn.ghost-danger { border-color: rgba(251,113,133,.35); color: #fda4af; }
+    .ver-pill {
+      padding: 6px 10px; border-radius: 999px; font-size: .74rem; font-weight: 700;
+      color: var(--gold-2); background: rgba(217,180,74,.12); border: 1px solid var(--gold-line);
+      cursor: pointer; user-select: none;
+    }
+
+    /* Shell */
+    .shell {
       flex: 1;
       display: grid;
-      grid-template-columns: 220px minmax(300px, 1fr) 340px;
-      gap: 16px;
-      padding: 16px;
-      max-width: 1380px;
-      width: 100%;
-      margin: 0 auto;
-      align-items: start;
+      grid-template-columns: 74px minmax(320px, 1fr) 360px;
+      min-height: calc(100vh - 60px);
     }
-    @media (max-width: 1024px) {
-      .workspace { grid-template-columns: 1fr; }
+    @media (max-width: 1120px) {
+      .shell { grid-template-columns: 1fr; }
+      .rail { flex-direction: row !important; justify-content: center; padding: 8px !important; border-right: 0 !important; border-bottom: 1px solid var(--line); }
     }
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
+
+    /* Left Rail */
+    .rail {
+      background: var(--rail);
+      border-right: 1px solid var(--line);
+      padding: 14px 8px;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .rail-btn {
+      width: 56px; height: 56px; border-radius: 14px;
+      border: 1px solid transparent; background: transparent; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      font-size: .66rem; font-weight: 700; cursor: pointer; transition: .15s ease;
+    }
+    .rail-btn svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+    .rail-btn:hover { color: var(--text); background: rgba(255,255,255,.04); }
+    .rail-btn.active {
+      color: var(--gold-2); background: rgba(217,180,74,.12); border-color: var(--gold-line);
+    }
+
+    /* Stage */
+    .stage {
+      padding: 20px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      position: relative;
+    }
+    .stage-toolbar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center;
+      padding: 7px 12px; border-radius: 14px;
+      background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(12px);
+    }
+    .canvas-frame {
+      position: relative;
+      width: min(540px, 86vw);
+      aspect-ratio: 1 / 1;
+      border-radius: 32px;
       padding: 14px;
-    }
-    .nav-list { display: flex; flex-direction: column; gap: 6px; }
-    @media (max-width: 1024px) {
-      .nav-list { flex-direction: row; flex-wrap: wrap; }
-    }
-    .nav-btn {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--muted);
-      font-weight: 600;
-      font-size: .9rem;
-      cursor: pointer;
-      text-align: left;
-    }
-    @media (max-width: 1024px) { .nav-btn { width: auto; } }
-    .nav-btn.active {
-      background: var(--surface-2);
-      color: var(--gold-soft);
-      border-color: var(--border);
-    }
-    .stage-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
+      background: linear-gradient(145deg, rgba(255,255,255,.08), rgba(255,255,255,.01));
+      border: 1px solid var(--gold-line);
+      box-shadow: 0 28px 80px rgba(0,0,0,.62), inset 0 0 0 1px rgba(255,255,255,.04);
     }
     canvas {
-      width: 100%;
-      max-width: 520px;
-      aspect-ratio: 1 / 1;
-      border-radius: 22px;
-      cursor: grab;
-      touch-action: none;
-      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+      width: 100%; height: 100%; border-radius: 22px; display: block;
+      cursor: grab; touch-action: none;
+      background: repeating-conic-gradient(#171326 0% 25%, #100c1c 0% 50%) 50% / 24px 24px;
     }
     canvas:active { cursor: grabbing; }
-    .stage-hint {
-      font-size: .8rem;
-      color: var(--muted);
-      text-align: center;
+    .telemetry {
+      display: flex; gap: 14px; flex-wrap: wrap; justify-content: center;
+      font-size: .76rem; color: var(--muted);
     }
-    .tab-pane { display: none; }
-    .tab-pane.active { display: block; }
-    .tab-pane h2 {
-      margin: 0 0 12px;
-      font-size: 1rem;
-      color: var(--gold-soft);
+    .telemetry b { color: var(--text); font-weight: 600; }
+
+    /* Inspector */
+    .inspector {
+      background: var(--panel);
+      backdrop-filter: blur(16px);
+      border-left: 1px solid var(--line);
+      padding: 16px;
+      overflow-y: auto;
+      max-height: calc(100vh - 60px);
     }
-    label {
-      display: flex;
-      justify-content: space-between;
-      font-size: .82rem;
-      color: var(--muted);
-      margin: 11px 0 5px;
+    @media (max-width: 1120px) {
+      .inspector { border-left: 0; border-top: 1px solid var(--line); max-height: none; }
     }
+    .pane { display: none; }
+    .pane.active { display: block; }
+    .pane-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line);
+    }
+    .pane-head h2 { margin: 0; font-size: .96rem; color: var(--gold-2); }
+    .bento {
+      background: rgba(255,255,255,.03);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .bento-title { font-size: .74rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin-bottom: 8px; font-weight: 700; }
+    label.ctrl {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: .8rem; color: var(--muted); margin: 9px 0 4px;
+    }
+    label.ctrl span { color: var(--text); font-variant-numeric: tabular-nums; font-size: .76rem; }
     input[type="text"], select {
-      width: 100%;
-      padding: 9px 11px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: #0d0916;
-      color: var(--text);
-      font-size: .9rem;
+      width: 100%; padding: 9px 11px; border-radius: 10px;
+      border: 1px solid var(--line); background: rgba(7,6,13,.75); color: var(--text); font-size: .86rem;
     }
-    input[type="range"] { width: 100%; accent-color: var(--gold); }
-    .color-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 8px;
+    input[type="range"] { width: 100%; accent-color: var(--gold); cursor: pointer; }
+    .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-top: 8px; }
+    .swatch {
+      background: rgba(255,255,255,.03); border: 1px solid var(--line); border-radius: 10px;
+      padding: 6px; text-align: center; font-size: .7rem; color: var(--muted);
     }
-    .color-box {
-      background: var(--surface-2);
-      border: 1px solid rgba(255,255,255,.08);
-      border-radius: 10px;
-      padding: 7px;
-      text-align: center;
-      font-size: .75rem;
-      color: var(--muted);
+    .swatch input { width: 100%; height: 24px; border: 0; background: transparent; cursor: pointer; margin-top: 3px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .check-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 7px 0; font-size: .82rem; color: var(--text);
     }
-    .color-box input {
-      width: 100%;
-      height: 28px;
-      border: 0;
-      background: transparent;
-      cursor: pointer;
-      margin-top: 4px;
+    .check-row input { accent-color: var(--gold); width: 16px; height: 16px; cursor: pointer; }
+    .tpl-card {
+      background: rgba(255,255,255,.03); border: 1px solid var(--line); border-radius: 13px;
+      padding: 11px; cursor: pointer; text-align: left; color: var(--text); transition: .15s ease;
     }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-    .preset-card {
-      background: var(--surface-2);
-      border: 1px solid rgba(255,255,255,.1);
-      border-radius: 12px;
-      padding: 10px;
-      color: var(--text);
-      font-size: .82rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: left;
+    .tpl-card:hover, .tpl-card.active { border-color: var(--gold-line); background: rgba(217,180,74,.08); }
+    .tpl-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; margin-right: 6px; vertical-align: -1px; }
+    .proj-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .proj-card {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid var(--line);
     }
-    .preset-card.active { border-color: var(--gold); outline: 1px solid var(--gold); }
-    .saved-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
-    .saved-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      background: var(--surface-2);
-      border: 1px solid rgba(255,255,255,.08);
-      border-radius: 12px;
-      padding: 9px 11px;
-      font-size: .84rem;
+    .proj-meta small { display: block; color: var(--muted); font-size: .72rem; }
+
+    /* Command Palette */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,.65); backdrop-filter: blur(6px);
+      display: none; place-items: center; z-index: 80; padding: 16px;
     }
-    .mini-btn {
-      border: 1px solid var(--border);
-      background: #120d1d;
-      color: var(--text);
-      border-radius: 8px;
-      padding: 5px 9px;
-      font-size: .76rem;
-      cursor: pointer;
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      width: min(520px, 100%); background: #140f24; border: 1px solid var(--gold-line);
+      border-radius: 18px; overflow: hidden; box-shadow: 0 24px 70px rgba(0,0,0,.7);
     }
+    .modal input {
+      width: 100%; border: 0; border-bottom: 1px solid var(--line); background: transparent;
+      color: var(--text); padding: 14px 16px; font-size: .95rem; outline: none;
+    }
+    .cmd-items { max-height: 300px; overflow-y: auto; padding: 8px; }
+    .cmd-item {
+      width: 100%; text-align: left; background: transparent; border: 0; color: var(--text);
+      padding: 10px 12px; border-radius: 10px; cursor: pointer; display: flex; justify-content: space-between; font-size: .86rem;
+    }
+    .cmd-item:hover { background: rgba(217,180,74,.12); color: var(--gold-2); }
+
     .toast {
-      position: fixed;
-      bottom: 18px;
-      right: 18px;
-      background: var(--surface-2);
-      border: 1px solid var(--gold);
-      color: var(--gold-soft);
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: .85rem;
-      opacity: 0;
-      transform: translateY(8px);
-      transition: .2s ease;
-      pointer-events: none;
-      z-index: 50;
+      position: fixed; bottom: 18px; left: 50%; transform: translate(-50%, 14px);
+      background: #1a1330; border: 1px solid var(--gold-line); color: var(--gold-2);
+      padding: 10px 16px; border-radius: 12px; font-size: .84rem; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: .2s ease; z-index: 90;
     }
-    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
   </style>
 </head>
 <body>
-  <div class="topbar">
+  <header class="topbar">
     <div class="brand">
-      <h1>ToprakBadge Studio</h1>
-      <span>By Toprak Özgeç</span>
+      <div class="brand-mark">TB</div>
+      <div>
+        <div class="brand-title">ToprakBadge Studio OS</div>
+        <div class="brand-sub">By Toprak Özgeç • Identity Engine</div>
+      </div>
     </div>
+
+    <button class="cmd-trigger" id="cmdOpen" type="button">
+      <span>Hızlı Komut</span><kbd>Ctrl+K</kbd>
+    </button>
+
     <div class="top-actions">
-      <label class="pill" style="margin:0;">
-        Görsel Yükle
+      <button class="btn" id="undoBtn" type="button" title="Geri Al" disabled>↶</button>
+      <button class="btn" id="redoBtn" type="button" title="İleri Al" disabled>↷</button>
+      <label class="btn" style="margin:0;">
+        Görsel
         <input id="photoInput" type="file" accept="image/*" hidden />
       </label>
-      <button class="pill" id="saveProjectBtn" type="button">Projeyi Kaydet</button>
-      <button class="pill gold" id="downloadBtn" type="button">PNG İndir</button>
-      <button class="pill danger" id="resetBtn" type="button">Sıfırla</button>
-      <div class="ver" id="verBtn" title="5 kez tıkla">v2.0.0</div>
+      <button class="btn" id="saveBtn" type="button">Kaydet</button>
+      <button class="btn primary" id="exportBtn" type="button">PNG İndir</button>
+      <button class="btn ghost-danger" id="resetBtn" type="button">Sıfırla</button>
+      <div class="ver-pill" id="verBtn" title="5 kez tıkla">v3.0</div>
     </div>
-  </div>
+  </header>
 
-  <div class="workspace">
-    <nav class="panel nav-list" aria-label="Stüdyo menüsü">
-      <button class="nav-btn active" data-tab="studio">Stüdyo</button>
-      <button class="nav-btn" data-tab="style">Görsel &amp; Filtre</button>
-      <button class="nav-btn" data-tab="templates">Şablonlar</button>
-      <button class="nav-btn" data-tab="projects">Projelerim</button>
+  <div class="shell">
+    <nav class="rail" aria-label="Modüller">
+      <button class="rail-btn active" data-tab="identity">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>Kimlik</span>
+      </button>
+      <button class="rail-btn" data-tab="image">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
+        <span>Görsel</span>
+      </button>
+      <button class="rail-btn" data-tab="layers">
+        <svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>
+        <span>Katman</span>
+      </button>
+      <button class="rail-btn" data-tab="presets">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>Temalar</span>
+      </button>
+      <button class="rail-btn" data-tab="projects">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>
+        <span>Projeler</span>
+      </button>
     </nav>
 
-    <main class="panel stage-wrap">
-      <canvas id="badgeCanvas" width="1080" height="1080"></canvas>
-      <div class="stage-hint">Görseli doğrudan canvas üzerinde sürükleyerek konumlandırabilirsin.</div>
+    <main class="stage">
+      <div class="stage-toolbar">
+        <button class="btn" id="guidesToggle" type="button">Kılavuz: Açık</button>
+        <button class="btn" id="centerBtn" type="button">Merkezle</button>
+        <button class="btn" id="flipHBtn" type="button">Yatay Çevir</button>
+        <button class="btn" id="exportJsonBtn" type="button">JSON Dışa Aktar</button>
+        <label class="btn" style="margin:0;">
+          JSON İçe Aktar
+          <input id="importJsonInput" type="file" accept="application/json" hidden />
+        </label>
+      </div>
+
+      <div class="canvas-frame">
+        <canvas id="stageCanvas" width="1080" height="1080"></canvas>
+      </div>
+
+      <div class="telemetry">
+        <span>Çıktı: <b id="tRes">1080×1080</b></span>
+        <span>Tahmini PNG: <b id="tSize">~420 KB</b></span>
+        <span>Katman: <b id="tLayers">4 aktif</b></span>
+        <span>İpucu: <b>Sürükle / Tekerlek Yakınlaştır</b></span>
+      </div>
     </main>
 
-    <aside class="panel">
-      <section class="tab-pane active" id="tab-studio">
-        <h2>Metin &amp; Halka</h2>
-        <label for="topText">Üst Kavisli Yazı <span id="topCount">11/24</span></label>
-        <input id="topText" type="text" value="TOPRAKBADGE" maxlength="24" />
+    <aside class="inspector">
+      <section class="pane active" id="pane-identity">
+        <div class="pane-head"><h2>Kimlik &amp; Tipografi</h2></div>
+        <div class="bento">
+          <div class="bento-title">Kavisli Metinler</div>
+          <label class="ctrl">Üst Metin <span id="topLen">11/24</span></label>
+          <input id="topText" type="text" value="TOPRAKBADGE" maxlength="24" />
+          <label class="ctrl">Alt Metin <span id="bottomLen">16/24</span></label>
+          <input id="bottomText" type="text" value="BY TOPRAK ÖZGEÇ" maxlength="24" />
+          <label class="ctrl">Yazı Tipi</label>
+          <select id="fontFamily">
+            <option value="Inter, system-ui, sans-serif">Modern Sans</option>
+            <option value="Georgia, serif">Editorial Serif</option>
+            <option value="ui-monospace, Consolas, monospace">Cyber Mono</option>
+          </select>
+          <label class="ctrl">Yazı Boyutu <span id="vFontSize">44px</span></label>
+          <input id="fontSize" type="range" min="26" max="66" value="44" />
+          <label class="ctrl">Harf Aralığı <span id="vSpacing">1.00×</span></label>
+          <input id="letterSpacing" type="range" min="0.7" max="1.45" step="0.02" value="1" />
+        </div>
 
-        <label for="bottomText">Alt Kavisli Yazı <span id="bottomCount">6/24</span></label>
-        <input id="bottomText" type="text" value="STUDIO" maxlength="24" />
+        <div class="bento">
+          <div class="bento-title">Halka &amp; Renk Sistemi</div>
+          <label class="ctrl">Dış Halka Kalınlığı <span id="vRing">46px</span></label>
+          <input id="ringWidth" type="range" min="14" max="100" value="46" />
+          <label class="ctrl">İç Halka Kalınlığı <span id="vInnerRing">4px</span></label>
+          <input id="innerRing" type="range" min="0" max="18" value="4" />
+          <div class="swatches">
+            <div class="swatch">Halka<input id="cRing" type="color" value="#d9b44a" /></div>
+            <div class="swatch">Yazı<input id="cText" type="color" value="#ffe594" /></div>
+            <div class="swatch">İç Ton<input id="cBg1" type="color" value="#1b0e30" /></div>
+            <div class="swatch">Dış Ton<input id="cBg2" type="color" value="#090612" /></div>
+          </div>
+        </div>
 
-        <label for="fontSelect">Yazı Tipi</label>
-        <select id="fontSelect">
-          <option value="system-ui, -apple-system, sans-serif">Modern Sans</option>
-          <option value="Georgia, 'Times New Roman', serif">Klasik Serif</option>
-          <option value="ui-monospace, Consolas, monospace">Teknik Mono</option>
-        </select>
-
-        <label for="fontSize">Yazı Boyutu <span id="fontSizeVal">46px</span></label>
-        <input id="fontSize" type="range" min="28" max="68" value="46" />
-
-        <label for="ringWidth">Halka Kalınlığı <span id="ringWidthVal">44px</span></label>
-        <input id="ringWidth" type="range" min="12" max="96" value="44" />
-
-        <label for="exportSize">Dışa Aktarım Çözünürlüğü</label>
-        <select id="exportSize">
-          <option value="1080" selected>1080 × 1080 HD</option>
-          <option value="2048">2048 × 2048 Ultra</option>
-          <option value="512">512 × 512 İkon</option>
-        </select>
-
-        <div class="color-row">
-          <div class="color-box">Halka<input id="ringColor" type="color" value="#d4af37" /></div>
-          <div class="color-box">Yazı<input id="textColor" type="color" value="#f5d76e" /></div>
-          <div class="color-box">Arka Plan<input id="bgColor" type="color" value="#1b0d2e" /></div>
+        <div class="bento">
+          <div class="bento-title">Dışa Aktarım</div>
+          <select id="exportRes">
+            <option value="1080" selected>1080 × 1080 (HD Profil)</option>
+            <option value="2048">2048 × 2048 (Ultra Baskı)</option>
+            <option value="512">512 × 512 (Store İkon)</option>
+          </select>
         </div>
       </section>
 
-      <section class="tab-pane" id="tab-style">
-        <h2>Görsel Konum &amp; Filtre</h2>
-        <label for="imgScale">Ölçek <span id="imgScaleVal">1.00×</span></label>
-        <input id="imgScale" type="range" min="0.4" max="3" step="0.02" value="1" />
+      <section class="pane" id="pane-image">
+        <div class="pane-head"><h2>Görsel &amp; Optik</h2></div>
+        <div class="bento">
+          <div class="bento-title">Dönüşüm &amp; Maske</div>
+          <label class="ctrl">Ölçek <span id="vScale">1.00×</span></label>
+          <input id="imgScale" type="range" min="0.4" max="3.2" step="0.02" value="1" />
+          <label class="ctrl">Döndürme <span id="vRotate">0°</span></label>
+          <input id="imgRotate" type="range" min="-180" max="180" value="0" />
+          <label class="ctrl">Maske Şekli</label>
+          <select id="maskShape">
+            <option value="circle" selected>Daire (Klasik)</option>
+            <option value="squircle">Squircle (iOS/OneUI)</option>
+            <option value="octagon">Sekizgen Rozet</option>
+          </select>
+        </div>
 
-        <label for="imgRotate">Döndürme <span id="imgRotateVal">0°</span></label>
-        <input id="imgRotate" type="range" min="-180" max="180" value="0" />
-
-        <label for="brightness">Parlaklık <span id="brightnessVal">100%</span></label>
-        <input id="brightness" type="range" min="50" max="150" value="100" />
-
-        <label for="contrast">Kontrast <span id="contrastVal">100%</span></label>
-        <input id="contrast" type="range" min="50" max="160" value="100" />
-
-        <label for="vignette">Vinyet Gölgesi <span id="vignetteVal">35%</span></label>
-        <input id="vignette" type="range" min="0" max="90" value="35" />
-
-        <div class="grid-2">
-          <button class="preset-card" id="centerImgBtn" type="button">Ortala</button>
-          <button class="preset-card" id="clearImgBtn" type="button">Görseli Kaldır</button>
+        <div class="bento">
+          <div class="bento-title">Renk Derecelendirme</div>
+          <label class="ctrl">Parlaklık <span id="vBright">100%</span></label>
+          <input id="brightness" type="range" min="40" max="160" value="100" />
+          <label class="ctrl">Kontrast <span id="vContrast">100%</span></label>
+          <input id="contrast" type="range" min="40" max="170" value="100" />
+          <label class="ctrl">Doygunluk <span id="vSat">100%</span></label>
+          <input id="saturate" type="range" min="0" max="200" value="100" />
+          <label class="ctrl">Vinyet <span id="vVig">38%</span></label>
+          <input id="vignette" type="range" min="0" max="90" value="38" />
+          <div class="grid-2" style="margin-top:8px;">
+            <button class="btn" id="clearImgBtn" type="button">Görseli Kaldır</button>
+            <button class="btn" id="resetOpticsBtn" type="button">Optiği Sıfırla</button>
+          </div>
         </div>
       </section>
 
-      <section class="tab-pane" id="tab-templates">
-        <h2>Hazır İmza Şablonları</h2>
-        <div class="grid-2" id="templateGrid"></div>
+      <section class="pane" id="pane-layers">
+        <div class="pane-head"><h2>Katman &amp; Detay</h2></div>
+        <div class="bento">
+          <div class="bento-title">Aktif Katmanlar</div>
+          <div class="check-row"><span>Arka Plan Gradyanı</span><input id="lBg" type="checkbox" checked /></div>
+          <div class="check-row"><span>Kullanıcı Görseli</span><input id="lImg" type="checkbox" checked /></div>
+          <div class="check-row"><span>İç Halka Çizgisi</span><input id="lInner" type="checkbox" checked /></div>
+          <div class="check-row"><span>Dış Altın Halka</span><input id="lRing" type="checkbox" checked /></div>
+          <div class="check-row"><span>Kavisli Metinler</span><input id="lText" type="checkbox" checked /></div>
+          <div class="check-row"><span>Köşe Filigran Rozeti</span><input id="lStamp" type="checkbox" checked /></div>
+        </div>
+        <div class="bento">
+          <div class="bento-title">Filigran Etiketi</div>
+          <input id="stampText" type="text" value="TB • OS" maxlength="12" />
+        </div>
       </section>
 
-      <section class="tab-pane" id="tab-projects">
-        <h2>Kaydedilen Projeler</h2>
-        <input id="projectName" type="text" placeholder="Proje adı (ör. Profil v2)" />
-        <div class="saved-list" id="savedList"></div>
+      <section class="pane" id="pane-presets">
+        <div class="pane-head"><h2>İmza Temalar</h2></div>
+        <div class="grid-2" id="tplGrid"></div>
+      </section>
+
+      <section class="pane" id="pane-projects">
+        <div class="pane-head"><h2>Projeler</h2></div>
+        <div class="bento">
+          <label class="ctrl">Proje Adı</label>
+          <input id="projName" type="text" placeholder="Örn: Bonobo Avatar v3" />
+          <div class="proj-list" id="projList"></div>
+        </div>
       </section>
     </aside>
+  </div>
+
+  <!-- Command Palette -->
+  <div class="modal-backdrop" id="cmdModal">
+    <div class="modal">
+      <input id="cmdSearch" type="text" placeholder="Komut ara... (ör. PNG, Sıfırla, Neon, Merkezle)" />
+      <div class="cmd-items" id="cmdList"></div>
+    </div>
   </div>
 
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "toprakbadge_projects_v2";
+    const STORAGE_KEY = "toprakbadge_os_v3";
     const TEMPLATES = [
-      { name: "Toprak Signature", top: "TOPRAKBADGE", bottom: "BY TOPRAK ÖZGEÇ", ring: "#d4af37", text: "#f5d76e", bg: "#1b0d2e", ringWidth: 44 },
-      { name: "White & Gold", top: "BONOBO CLUB", bottom: "EDITION", ring: "#c9a227", text: "#7a5b14", bg: "#f6f3ec", ringWidth: 40 },
-      { name: "Obsidian Gold", top: "SUNTOLY", bottom: "ARCHIVE", ring: "#ffd166", text: "#ffe8a3", bg: "#0d0d10", ringWidth: 52 },
-      { name: "Neon Cyber", top: "ODAK STUDIO", bottom: "LIVE 2026", ring: "#00f0ff", text: "#a9fbff", bg: "#07182b", ringWidth: 38 }
+      { name: "Toprak Signature", top: "TOPRAKBADGE", bottom: "BY TOPRAK ÖZGEÇ", ring: "#d9b44a", text: "#ffe594", bg1: "#23123d", bg2: "#090612", ringWidth: 46 },
+      { name: "Royal Ivory", top: "BONOBO CLUB", bottom: "LIMITED EDITION", ring: "#b88f22", text: "#6f520e", bg1: "#ffffff", bg2: "#e8e1d1", ringWidth: 42 },
+      { name: "Obsidian Gold", top: "SUNTOLY", bottom: "ARCHIVE 2026", ring: "#f5c84c", text: "#fff0b8", bg1: "#18181d", bg2: "#050507", ringWidth: 52 },
+      { name: "Cyber Cyan", top: "ODAK STUDIO", bottom: "VECTOR LAB", ring: "#22d3ee", text: "#a5f3fc", bg1: "#0c2238", bg2: "#040b14", ringWidth: 40 }
     ];
 
-    const canvas = document.getElementById("badgeCanvas");
+    const $ = (id) => document.getElementById(id);
+    const canvas = $("stageCanvas");
     const ctx = canvas.getContext("2d");
-    const photoInput = document.getElementById("photoInput");
-    const topInput = document.getElementById("topText");
-    const bottomInput = document.getElementById("bottomText");
-    const fontSelect = document.getElementById("fontSelect");
-    const fontSizeInput = document.getElementById("fontSize");
-    const ringWidthInput = document.getElementById("ringWidth");
-    const exportSizeSelect = document.getElementById("exportSize");
-    const ringColorInput = document.getElementById("ringColor");
-    const textColorInput = document.getElementById("textColor");
-    const bgColorInput = document.getElementById("bgColor");
-    const imgScaleInput = document.getElementById("imgScale");
-    const imgRotateInput = document.getElementById("imgRotate");
-    const brightnessInput = document.getElementById("brightness");
-    const contrastInput = document.getElementById("contrast");
-    const vignetteInput = document.getElementById("vignette");
+
+    const ctrls = [
+      "topText", "bottomText", "fontFamily", "fontSize", "letterSpacing",
+      "ringWidth", "innerRing", "cRing", "cText", "cBg1", "cBg2", "exportRes",
+      "imgScale", "imgRotate", "maskShape", "brightness", "contrast", "saturate", "vignette",
+      "lBg", "lImg", "lInner", "lRing", "lText", "lStamp", "stampText"
+    ];
 
     let userImg = null;
     let imgOffset = { x: 0, y: 0 };
+    let flipH = false;
+    let showGuides = true;
     let dragging = false;
     let dragStart = { x: 0, y: 0 };
-    let activeTemplate = 0;
+    let activeTpl = 0;
     let taps = 0;
 
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      clearTimeout(showToast._tm);
-      showToast._tm = setTimeout(() => t.classList.remove("show"), 2000);
+    let history = [];
+    let histIdx = -1;
+    let lockHist = false;
+
+    function toast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove("show"), 1900);
     }
 
-    document.querySelectorAll(".nav-btn").forEach((btn) => {
+    function readState() {
+      const s = { imgOffset: { ...imgOffset }, flipH, activeTpl };
+      for (const id of ctrls) {
+        const el = $(id);
+        s[id] = el.type === "checkbox" ? el.checked : el.value;
+      }
+      return s;
+    }
+
+    function applyState(s, push = true) {
+      lockHist = true;
+      for (const id of ctrls) {
+        if (!(id in s)) continue;
+        const el = $(id);
+        if (el.type === "checkbox") el.checked = Boolean(s[id]);
+        else el.value = s[id];
+      }
+      imgOffset = { ...(s.imgOffset || { x: 0, y: 0 }) };
+      flipH = Boolean(s.flipH);
+      activeTpl = Number(s.activeTpl || 0);
+      lockHist = false;
+      draw();
+      if (push) pushHistory();
+    }
+
+    function pushHistory() {
+      if (lockHist) return;
+      const snap = JSON.stringify(readState());
+      if (history[histIdx] === snap) return;
+      history = history.slice(0, histIdx + 1);
+      history.push(snap);
+      histIdx = history.length - 1;
+      syncUndoRedo();
+    }
+
+    function syncUndoRedo() {
+      $("undoBtn").disabled = histIdx <= 0;
+      $("redoBtn").disabled = histIdx >= history.length - 1;
+    }
+
+    $("undoBtn").onclick = () => { if (histIdx > 0) { histIdx--; applyState(JSON.parse(history[histIdx]), false); syncUndoRedo(); } };
+    $("redoBtn").onclick = () => { if (histIdx < history.length - 1) { histIdx++; applyState(JSON.parse(history[histIdx]), false); syncUndoRedo(); } };
+
+    // Rail tabs
+    document.querySelectorAll(".rail-btn").forEach((b) => {
+      b.onclick = () => {
+        document.querySelectorAll(".rail-btn").forEach((x) => x.classList.remove("active"));
+        document.querySelectorAll(".pane").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        $("pane-" + b.dataset.tab).classList.add("active");
+      };
+    });
+
+    // Templates
+    const tplGrid = $("tplGrid");
+    TEMPLATES.forEach((t, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tpl-card" + (i === 0 ? " active" : "");
+      btn.innerHTML = `<span class="tpl-dot" style="background:${t.ring}"></span><b>${t.name}</b><div style="font-size:.72rem;color:var(--muted);margin-top:3px;">${t.top}</div>`;
       btn.onclick = () => {
-        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
-        document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+        document.querySelectorAll(".tpl-card").forEach((x, idx) => x.classList.toggle("active", idx === i));
+        applyState({
+          ...readState(),
+          activeTpl: i,
+          topText: t.top,
+          bottomText: t.bottom,
+          cRing: t.ring,
+          cText: t.text,
+          cBg1: t.bg1,
+          cBg2: t.bg2,
+          ringWidth: t.ringWidth
+        });
+        toast(t.name + " aktif");
       };
+      tplGrid.appendChild(btn);
     });
 
-    const templateGrid = document.getElementById("templateGrid");
-    TEMPLATES.forEach((tpl, i) => {
-      const el = document.createElement("button");
-      el.type = "button";
-      el.className = "preset-card" + (i === 0 ? " active" : "");
-      el.innerHTML = `<div style="color:${tpl.ring}">● ${tpl.name}</div><small style="color:var(--muted)">${tpl.top}</small>`;
-      el.onclick = () => {
-        activeTemplate = i;
-        document.querySelectorAll("#templateGrid .preset-card").forEach((c, idx) => c.classList.toggle("active", idx === i));
-        topInput.value = tpl.top;
-        bottomInput.value = tpl.bottom;
-        ringColorInput.value = tpl.ring;
-        textColorInput.value = tpl.text;
-        bgColorInput.value = tpl.bg;
-        ringWidthInput.value = tpl.ringWidth;
-        draw();
-        showToast(tpl.name + " uygulandı");
-      };
-      templateGrid.appendChild(el);
-    });
+    function traceMask(tCtx, cx, cy, r, shape) {
+      tCtx.beginPath();
+      if (shape === "squircle") {
+        const s = r * 1.92, x = cx - s / 2, y = cy - s / 2, rad = r * 0.56;
+        tCtx.roundRect(x, y, s, s, rad);
+      } else if (shape === "octagon") {
+        for (let i = 0; i < 8; i++) {
+          const a = (Math.PI / 4) * i + Math.PI / 8;
+          const px = cx + r * Math.cos(a), py = cy + r * Math.sin(a);
+          if (i === 0) tCtx.moveTo(px, py); else tCtx.lineTo(px, py);
+        }
+        tCtx.closePath();
+      } else {
+        tCtx.arc(cx, cy, r, 0, Math.PI * 2);
+      }
+    }
 
-    function drawArcText(targetCtx, size, text, radius, isTop, color, fontSize, fontFamily) {
+    function drawArcText(tCtx, size, text, radius, isTop, color, fontSize, fontFamily, spacing) {
       const chars = [...text.toUpperCase()];
       if (!chars.length) return;
-      const cx = size / 2;
-      const cy = size / 2;
-      targetCtx.save();
-      targetCtx.fillStyle = color;
-      targetCtx.font = `700 ${fontSize}px ${fontFamily}`;
-      targetCtx.textAlign = "center";
-      targetCtx.textBaseline = "middle";
-      const step = Math.min(0.14, (fontSize / 46) * 0.115);
+      const cx = size / 2, cy = size / 2;
+      tCtx.save();
+      tCtx.fillStyle = color;
+      tCtx.font = `800 ${fontSize}px ${fontFamily}`;
+      tCtx.textAlign = "center";
+      tCtx.textBaseline = "middle";
+      const step = Math.min(0.145, (fontSize / 44) * 0.112) * spacing;
       const total = step * (chars.length - 1);
       let angle = isTop ? -Math.PI / 2 - total / 2 : Math.PI / 2 + total / 2;
       for (const ch of chars) {
-        targetCtx.save();
-        targetCtx.translate(cx + radius * Math.cos(angle), cy + radius * Math.sin(angle));
-        targetCtx.rotate(isTop ? angle + Math.PI / 2 : angle - Math.PI / 2);
-        targetCtx.fillText(ch, 0, 0);
-        targetCtx.restore();
+        tCtx.save();
+        tCtx.translate(cx + radius * Math.cos(angle), cy + radius * Math.sin(angle));
+        tCtx.rotate(isTop ? angle + Math.PI / 2 : angle - Math.PI / 2);
+        tCtx.fillText(ch, 0, 0);
+        tCtx.restore();
         angle += isTop ? step : -step;
       }
-      targetCtx.restore();
+      tCtx.restore();
     }
 
-    function renderTo(targetCtx, size) {
-      const scaleFactor = size / 1080;
-      const cx = size / 2;
-      const cy = size / 2;
-      const radius = 505 * scaleFactor;
-      const ringW = Number(ringWidthInput.value) * scaleFactor;
-      const fontSize = Number(fontSizeInput.value) * scaleFactor;
-      const bg = bgColorInput.value;
+    function render(tCtx, size, guides) {
+      const k = size / 1080;
+      const cx = size / 2, cy = size / 2;
+      const r = 504 * k;
+      const ringW = Number($("ringWidth").value) * k;
+      const innerW = Number($("innerRing").value) * k;
+      const fontSize = Number($("fontSize").value) * k;
+      const spacing = Number($("letterSpacing").value);
+      const mask = $("maskShape").value;
 
-      targetCtx.clearRect(0, 0, size, size);
-      targetCtx.save();
-      targetCtx.beginPath();
-      targetCtx.arc(cx, cy, radius, 0, Math.PI * 2);
-      targetCtx.fillStyle = bg;
-      targetCtx.fill();
-      targetCtx.clip();
+      tCtx.clearRect(0, 0, size, size);
 
-      if (userImg) {
-        const s = Number(imgScaleInput.value);
-        const rot = (Number(imgRotateInput.value) * Math.PI) / 180;
-        const base = size * s;
-        targetCtx.save();
-        targetCtx.translate(cx + imgOffset.x * scaleFactor, cy + imgOffset.y * scaleFactor);
-        targetCtx.rotate(rot);
-        targetCtx.filter = `brightness(${brightnessInput.value}%) contrast(${contrastInput.value}%)`;
-        targetCtx.drawImage(userImg, -base / 2, -base / 2, base, base);
-        targetCtx.restore();
+      if ($("lBg").checked) {
+        tCtx.save();
+        traceMask(tCtx, cx, cy, r, mask);
+        const g = tCtx.createRadialGradient(cx, cy, r * 0.1, cx, cy, r);
+        g.addColorStop(0, $("cBg1").value);
+        g.addColorStop(1, $("cBg2").value);
+        tCtx.fillStyle = g;
+        tCtx.fill();
+        tCtx.restore();
       }
 
-      const vig = Number(vignetteInput.value) / 100;
+      tCtx.save();
+      traceMask(tCtx, cx, cy, r, mask);
+      tCtx.clip();
+
+      if (userImg && $("lImg").checked) {
+        const sc = Number($("imgScale").value);
+        const rot = (Number($("imgRotate").value) * Math.PI) / 180;
+        const base = size * sc;
+        tCtx.save();
+        tCtx.translate(cx + imgOffset.x * k, cy + imgOffset.y * k);
+        tCtx.rotate(rot);
+        tCtx.scale(flipH ? -1 : 1, 1);
+        tCtx.filter = `brightness(${$("brightness").value}%) contrast(${$("contrast").value}%) saturate(${$("saturate").value}%)`;
+        tCtx.drawImage(userImg, -base / 2, -base / 2, base, base);
+        tCtx.restore();
+      }
+
+      const vig = Number($("vignette").value) / 100;
       if (vig > 0) {
-        const grad = targetCtx.createRadialGradient(cx, cy, radius * 0.45, cx, cy, radius);
-        grad.addColorStop(0, "rgba(0,0,0,0)");
-        grad.addColorStop(1, `rgba(0,0,0,${vig})`);
-        targetCtx.fillStyle = grad;
-        targetCtx.fillRect(0, 0, size, size);
+        const vg = tCtx.createRadialGradient(cx, cy, r * 0.45, cx, cy, r);
+        vg.addColorStop(0, "rgba(0,0,0,0)");
+        vg.addColorStop(1, `rgba(0,0,0,${vig})`);
+        tCtx.fillStyle = vg;
+        tCtx.fillRect(0, 0, size, size);
       }
-      targetCtx.restore();
+      tCtx.restore();
 
-      targetCtx.beginPath();
-      targetCtx.arc(cx, cy, radius - ringW / 2, 0, Math.PI * 2);
-      targetCtx.strokeStyle = ringColorInput.value;
-      targetCtx.lineWidth = ringW;
-      targetCtx.stroke();
+      if ($("lInner").checked && innerW > 0) {
+        tCtx.beginPath();
+        tCtx.arc(cx, cy, r - ringW - 6 * k, 0, Math.PI * 2);
+        tCtx.strokeStyle = $("cRing").value + "88";
+        tCtx.lineWidth = innerW;
+        tCtx.stroke();
+      }
 
-      const textRadius = radius - ringW - 46 * scaleFactor;
-      drawArcText(targetCtx, size, topInput.value, textRadius, true, textColorInput.value, fontSize, fontSelect.value);
-      drawArcText(targetCtx, size, bottomInput.value, textRadius, false, textColorInput.value, fontSize, fontSelect.value);
+      if ($("lRing").checked) {
+        tCtx.save();
+        traceMask(tCtx, cx, cy, r - ringW / 2, mask);
+        tCtx.strokeStyle = $("cRing").value;
+        tCtx.lineWidth = ringW;
+        tCtx.stroke();
+        tCtx.restore();
+      }
+
+      if ($("lText").checked) {
+        const tr = r - ringW - 44 * k;
+        drawArcText(tCtx, size, $("topText").value, tr, true, $("cText").value, fontSize, $("fontFamily").value, spacing);
+        drawArcText(tCtx, size, $("bottomText").value, tr, false, $("cText").value, fontSize, $("fontFamily").value, spacing);
+      }
+
+      if ($("lStamp").checked && $("stampText").value.trim()) {
+        tCtx.save();
+        tCtx.font = `700 ${22 * k}px ui-monospace, monospace`;
+        tCtx.fillStyle = "rgba(255,255,255,0.55)";
+        tCtx.textAlign = "right";
+        tCtx.fillText($("stampText").value.trim().toUpperCase(), size - 44 * k, size - 36 * k);
+        tCtx.restore();
+      }
+
+      if (guides) {
+        tCtx.save();
+        tCtx.strokeStyle = "rgba(34,211,238,0.35)";
+        tCtx.setLineDash([8, 8]);
+        tCtx.lineWidth = 2;
+        tCtx.beginPath();
+        tCtx.moveTo(cx, 0); tCtx.lineTo(cx, size);
+        tCtx.moveTo(0, cy); tCtx.lineTo(size, cy);
+        tCtx.stroke();
+        tCtx.restore();
+      }
     }
 
-    function syncLabels() {
-      document.getElementById("topCount").textContent = `${topInput.value.length}/24`;
-      document.getElementById("bottomCount").textContent = `${bottomInput.value.length}/24`;
-      document.getElementById("fontSizeVal").textContent = fontSizeInput.value + "px";
-      document.getElementById("ringWidthVal").textContent = ringWidthInput.value + "px";
-      document.getElementById("imgScaleVal").textContent = Number(imgScaleInput.value).toFixed(2) + "×";
-      document.getElementById("imgRotateVal").textContent = imgRotateInput.value + "°";
-      document.getElementById("brightnessVal").textContent = brightnessInput.value + "%";
-      document.getElementById("contrastVal").textContent = contrastInput.value + "%";
-      document.getElementById("vignetteVal").textContent = vignetteInput.value + "%";
+    function syncTelemetry() {
+      $("topLen").textContent = `${$("topText").value.length}/24`;
+      $("bottomLen").textContent = `${$("bottomText").value.length}/24`;
+      $("vFontSize").textContent = $("fontSize").value + "px";
+      $("vSpacing").textContent = Number($("letterSpacing").value).toFixed(2) + "×";
+      $("vRing").textContent = $("ringWidth").value + "px";
+      $("vInnerRing").textContent = $("innerRing").value + "px";
+      $("vScale").textContent = Number($("imgScale").value).toFixed(2) + "×";
+      $("vRotate").textContent = $("imgRotate").value + "°";
+      $("vBright").textContent = $("brightness").value + "%";
+      $("vContrast").textContent = $("contrast").value + "%";
+      $("vSat").textContent = $("saturate").value + "%";
+      $("vVig").textContent = $("vignette").value + "%";
+
+      const res = Number($("exportRes").value);
+      $("tRes").textContent = `${res}×${res}`;
+      const approxKb = Math.round((res * res * 0.36) / 1024);
+      $("tSize").textContent = `~${approxKb} KB`;
+      const activeCount = ["lBg","lImg","lInner","lRing","lText","lStamp"].filter((id) => $(id).checked).length;
+      $("tLayers").textContent = `${activeCount} aktif`;
     }
 
     function draw() {
-      syncLabels();
-      renderTo(ctx, canvas.width);
+      syncTelemetry();
+      render(ctx, canvas.width, showGuides);
     }
 
-    function toCanvasCoords(e) {
+    function coords(e) {
       const rect = canvas.getBoundingClientRect();
-      return {
-        x: ((e.clientX - rect.left) / rect.width) * 1080,
-        y: ((e.clientY - rect.top) / rect.height) * 1080
-      };
+      return { x: ((e.clientX - rect.left) / rect.width) * 1080, y: ((e.clientY - rect.top) / rect.height) * 1080 };
     }
 
     canvas.onpointerdown = (e) => {
       if (!userImg) return;
       dragging = true;
       canvas.setPointerCapture(e.pointerId);
-      const pt = toCanvasCoords(e);
-      dragStart = { x: pt.x - imgOffset.x, y: pt.y - imgOffset.y };
+      const p = coords(e);
+      dragStart = { x: p.x - imgOffset.x, y: p.y - imgOffset.y };
     };
     canvas.onpointermove = (e) => {
       if (!dragging) return;
-      const pt = toCanvasCoords(e);
-      imgOffset = { x: pt.x - dragStart.x, y: pt.y - dragStart.y };
+      const p = coords(e);
+      imgOffset = { x: p.x - dragStart.x, y: p.y - dragStart.y };
       draw();
     };
-    canvas.onpointerup = () => { dragging = false; };
-
-    photoInput.onchange = (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => { userImg = img; imgOffset = { x: 0, y: 0 }; draw(); showToast("Görsel yüklendi"); };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
+    canvas.onpointerup = () => { if (dragging) { dragging = false; pushHistory(); } };
+    canvas.onwheel = (e) => {
+      if (!userImg) return;
+      e.preventDefault();
+      const next = Math.min(3.2, Math.max(0.4, Number($("imgScale").value) + (e.deltaY < 0 ? 0.08 : -0.08)));
+      $("imgScale").value = next.toFixed(2);
+      draw();
     };
 
-    document.getElementById("centerImgBtn").onclick = () => { imgOffset = { x: 0, y: 0 }; draw(); };
-    document.getElementById("clearImgBtn").onclick = () => { userImg = null; photoInput.value = ""; draw(); };
+    $("photoInput").onchange = (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const img = new Image();
+        img.onload = () => { userImg = img; imgOffset = { x: 0, y: 0 }; draw(); pushHistory(); toast("Görsel eklendi"); };
+        img.src = r.result;
+      };
+      r.readAsDataURL(f);
+    };
 
-    document.getElementById("downloadBtn").onclick = () => {
-      const size = Number(exportSizeSelect.value);
+    $("guidesToggle").onclick = () => {
+      showGuides = !showGuides;
+      $("guidesToggle").textContent = "Kılavuz: " + (showGuides ? "Açık" : "Kapalı");
+      draw();
+    };
+    $("centerBtn").onclick = () => { imgOffset = { x: 0, y: 0 }; $("imgRotate").value = 0; draw(); pushHistory(); };
+    $("flipHBtn").onclick = () => { flipH = !flipH; draw(); pushHistory(); };
+    $("clearImgBtn").onclick = () => { userImg = null; $("photoInput").value = ""; draw(); pushHistory(); };
+    $("resetOpticsBtn").onclick = () => {
+      $("imgScale").value = 1; $("imgRotate").value = 0; $("brightness").value = 100;
+      $("contrast").value = 100; $("saturate").value = 100; $("vignette").value = 38;
+      imgOffset = { x: 0, y: 0 }; flipH = false; draw(); pushHistory();
+    };
+
+    function exportPng() {
+      const size = Number($("exportRes").value);
       const out = document.createElement("canvas");
-      out.width = size;
-      out.height = size;
-      renderTo(out.getContext("2d"), size);
+      out.width = size; out.height = size;
+      render(out.getContext("2d"), size, false);
       const a = document.createElement("a");
       a.download = `ToprakBadge-${size}.png`;
       a.href = out.toDataURL("image/png");
       a.click();
-      showToast(`${size}×${size} PNG indirildi`);
+      toast(`${size}×${size} PNG indirildi`);
+    }
+    $("exportBtn").onclick = exportPng;
+
+    $("exportJsonBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(readState(), null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "toprakbadge-project.json";
+      a.click();
+      toast("JSON dışa aktarıldı");
+    };
+    $("importJsonInput").onchange = (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      f.text().then((txt) => { applyState(JSON.parse(txt)); toast("JSON yüklendi"); });
     };
 
-    function getState() {
-      return {
-        top: topInput.value,
-        bottom: bottomInput.value,
-        font: fontSelect.value,
-        fontSize: fontSizeInput.value,
-        ringWidth: ringWidthInput.value,
-        ringColor: ringColorInput.value,
-        textColor: textColorInput.value,
-        bgColor: bgColorInput.value,
-        imgScale: imgScaleInput.value,
-        imgRotate: imgRotateInput.value,
-        brightness: brightnessInput.value,
-        contrast: contrastInput.value,
-        vignette: vignetteInput.value,
-        imgOffset
-      };
-    }
-
-    function applyState(s) {
-      topInput.value = s.top;
-      bottomInput.value = s.bottom;
-      fontSelect.value = s.font;
-      fontSizeInput.value = s.fontSize;
-      ringWidthInput.value = s.ringWidth;
-      ringColorInput.value = s.ringColor;
-      textColorInput.value = s.textColor;
-      bgColorInput.value = s.bgColor;
-      imgScaleInput.value = s.imgScale;
-      imgRotateInput.value = s.imgRotate;
-      brightnessInput.value = s.brightness;
-      contrastInput.value = s.contrast;
-      vignetteInput.value = s.vignette;
-      imgOffset = s.imgOffset || { x: 0, y: 0 };
-      draw();
-    }
-
-    function loadProjects() {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    }
-
+    function getProjects() { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
     function renderProjects() {
-      const list = document.getElementById("savedList");
-      const items = loadProjects();
-      list.innerHTML = items.length ? "" : '<div class="stage-hint">Henüz kayıtlı proje yok.</div>';
-      items.forEach((p, idx) => {
+      const list = $("projList");
+      const items = getProjects();
+      list.innerHTML = items.length ? "" : '<div style="font-size:.78rem;color:var(--muted);">Kayıtlı proje yok.</div>';
+      items.forEach((p, i) => {
         const row = document.createElement("div");
-        row.className = "saved-item";
-        row.innerHTML = `<span>${p.name}</span><div><button class="mini-btn" data-load="${idx}">Aç</button> <button class="mini-btn" data-del="${idx}">Sil</button></div>`;
-        row.querySelector("[data-load]").onclick = () => { applyState(p.state); showToast("Proje yüklendi"); };
+        row.className = "proj-card";
+        row.innerHTML = `<div class="proj-meta"><b>${p.name}</b><small>${p.date}</small></div><div><button class="btn" data-open="${i}">Aç</button> <button class="btn ghost-danger" data-del="${i}">Sil</button></div>`;
+        row.querySelector("[data-open]").onclick = () => { applyState(p.state); toast("Proje açıldı"); };
         row.querySelector("[data-del]").onclick = () => {
-          const next = loadProjects().filter((_, i) => i !== idx);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(getProjects().filter((_, idx) => idx !== i)));
           renderProjects();
         };
         list.appendChild(row);
       });
     }
 
-    document.getElementById("saveProjectBtn").onclick = () => {
-      const nameInput = document.getElementById("projectName");
-      const name = (nameInput.value || topInput.value || "Rozet").trim();
-      const items = loadProjects();
-      items.unshift({ name, state: getState() });
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(0, 12)));
-      nameInput.value = "";
+    $("saveBtn").onclick = () => {
+      const name = ($("projName").value || $("topText").value || "Rozet").trim();
+      const items = getProjects();
+      items.unshift({ name, date: new Date().toLocaleDateString("tr-TR"), state: readState() });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(0, 15)));
+      $("projName").value = "";
       renderProjects();
-      showToast("Proje kaydedildi");
+      toast("Proje kaydedildi");
     };
 
-    document.getElementById("resetBtn").onclick = () => {
+    function resetAll() {
+      userImg = null; $("photoInput").value = "";
       applyState({
-        top: TEMPLATES[0].top,
-        bottom: TEMPLATES[0].bottom,
-        font: "system-ui, -apple-system, sans-serif",
-        fontSize: 46,
-        ringWidth: TEMPLATES[0].ringWidth,
-        ringColor: TEMPLATES[0].ring,
-        textColor: TEMPLATES[0].text,
-        bgColor: TEMPLATES[0].bg,
-        imgScale: 1,
-        imgRotate: 0,
-        brightness: 100,
-        contrast: 100,
-        vignette: 35,
-        imgOffset: { x: 0, y: 0 }
+        ...TEMPLATES[0],
+        topText: TEMPLATES[0].top, bottomText: TEMPLATES[0].bottom,
+        cRing: TEMPLATES[0].ring, cText: TEMPLATES[0].text, cBg1: TEMPLATES[0].bg1, cBg2: TEMPLATES[0].bg2,
+        ringWidth: TEMPLATES[0].ringWidth, innerRing: 4, fontFamily: "Inter, system-ui, sans-serif",
+        fontSize: 44, letterSpacing: 1, exportRes: "1080", imgScale: 1, imgRotate: 0,
+        maskShape: "circle", brightness: 100, contrast: 100, saturate: 100, vignette: 38,
+        lBg: true, lImg: true, lInner: true, lRing: true, lText: true, lStamp: true,
+        stampText: "TB • OS", imgOffset: { x: 0, y: 0 }, flipH: false, activeTpl: 0
       });
-      userImg = null;
-      photoInput.value = "";
-      showToast("Ayarlar sıfırlandı");
-    };
+      toast("Tüm ayarlar sıfırlandı");
+    }
+    $("resetBtn").onclick = resetAll;
 
-    document.getElementById("verBtn").onclick = () => {
+    $("verBtn").onclick = () => {
       taps++;
-      if (taps >= 5) {
-        taps = 0;
-        alert("ToprakBadge Studio v2.0.0 — By Toprak Özgeç\nMenülü sürüm kilidi açıldı!");
-      }
+      if (taps >= 5) { taps = 0; alert("ToprakBadge Studio OS v3.0 — By Toprak Özgeç\nTam sürüm kilidi açıldı!"); }
     };
 
-    [
-      topInput, bottomInput, fontSelect, fontSizeInput, ringWidthInput,
-      ringColorInput, textColorInput, bgColorInput, imgScaleInput,
-      imgRotateInput, brightnessInput, contrastInput, vignetteInput
-    ].forEach((el) => el.addEventListener("input", draw));
+    // Command Palette
+    const COMMANDS = [
+      { label: "PNG İndir", run: exportPng },
+      { label: "Görseli Merkezle", run: () => $("centerBtn").click() },
+      { label: "Yatay Çevir", run: () => $("flipHBtn").click() },
+      { label: "Kılavuz Çizgilerini Aç/Kapat", run: () => $("guidesToggle").click() },
+      { label: "Projeyi Kaydet", run: () => $("saveBtn").click() },
+      { label: "JSON Dışa Aktar", run: () => $("exportJsonBtn").click() },
+      { label: "Tüm Ayarları Sıfırla", run: resetAll }
+    ];
+    function openCmd(q = "") {
+      $("cmdModal").classList.add("open");
+      $("cmdSearch").value = q;
+      renderCmd(q);
+      setTimeout(() => $("cmdSearch").focus(), 20);
+    }
+    function renderCmd(q) {
+      const term = q.trim().toLowerCase();
+      const list = $("cmdList");
+      list.innerHTML = "";
+      COMMANDS.filter((c) => c.label.toLowerCase().includes(term)).forEach((c) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "cmd-item"; b.textContent = c.label;
+        b.onclick = () => { $("cmdModal").classList.remove("open"); c.run(); };
+        list.appendChild(b);
+      });
+    }
+    $("cmdOpen").onclick = () => openCmd();
+    $("cmdSearch").oninput = (e) => renderCmd(e.target.value);
+    $("cmdModal").onclick = (e) => { if (e.target === $("cmdModal")) $("cmdModal").classList.remove("open"); };
+    window.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openCmd(); }
+      if (e.key === "Escape") $("cmdModal").classList.remove("open");
+    });
+
+    for (const id of ctrls) {
+      $(id).addEventListener("input", draw);
+      $(id).addEventListener("change", () => { draw(); pushHistory(); });
+    }
 
     renderProjects();
     draw();
+    pushHistory();
   </script>
 </body>
 </html>
