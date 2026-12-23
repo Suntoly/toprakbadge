@@ -78,6 +78,14 @@
     .actions { display: flex; gap: 10px; margin-top: 16px; }
     .primary { background: var(--gold); color: #120c1d; flex: 1; }
     .secondary { background: #261c3d; color: var(--text); }
+    .reset-btn {
+      width: 100%;
+      margin-top: 10px;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid rgba(212,175,55,.3);
+    }
+    .reset-btn:hover { color: var(--text); border-color: var(--gold); }
   </style>
 </head>
 <body>
@@ -117,6 +125,8 @@
         </label>
         <button class="action-btn primary" id="downloadBtn" type="button">1080×1080 PNG İndir</button>
       </div>
+
+      <button class="action-btn reset-btn" id="resetBtn" type="button">Ayarları Sıfırla</button>
     </div>
   </div>
 
@@ -128,7 +138,15 @@
       { name: "Neon Cyber", bgInner: "#030b14", bgOuter: "#071b2e", ring: "#00f0ff", text: "#9df7ff" }
     ];
 
-    let activePreset = 0;
+    const DEFAULTS = {
+      topText: "TOPRAKBADGE",
+      bottomText: "STUDIO",
+      preset: 0,
+      ringWidth: 42,
+      imgScale: 1
+    };
+
+    let activePreset = DEFAULTS.preset;
     let userImg = null;
     let taps = 0;
 
@@ -138,18 +156,21 @@
     const bottomInput = document.getElementById("bottomText");
     const ringInput = document.getElementById("ringWidth");
     const scaleInput = document.getElementById("imgScale");
+    const photoInput = document.getElementById("photoInput");
     const presetsEl = document.getElementById("presets");
+
+    function setActivePreset(index) {
+      activePreset = index;
+      document.querySelectorAll(".preset-btn").forEach((el, idx) => el.classList.toggle("active", idx === index));
+      draw();
+    }
 
     PRESETS.forEach((p, i) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "preset-btn" + (i === 0 ? " active" : "");
       btn.textContent = p.name;
-      btn.onclick = () => {
-        activePreset = i;
-        document.querySelectorAll(".preset-btn").forEach((el, idx) => el.classList.toggle("active", idx === i));
-        draw();
-      };
+      btn.onclick = () => setActivePreset(i);
       presetsEl.appendChild(btn);
     });
 
@@ -210,7 +231,7 @@
       drawArcText(bottomInput.value, textRadius, false, p.text);
     }
 
-    document.getElementById("photoInput").onchange = (e) => {
+    photoInput.onchange = (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
@@ -227,6 +248,16 @@
       a.download = "ToprakBadge-1080.png";
       a.href = canvas.toDataURL("image/png");
       a.click();
+    };
+
+    document.getElementById("resetBtn").onclick = () => {
+      topInput.value = DEFAULTS.topText;
+      bottomInput.value = DEFAULTS.bottomText;
+      ringInput.value = DEFAULTS.ringWidth;
+      scaleInput.value = DEFAULTS.imgScale;
+      photoInput.value = "";
+      userImg = null;
+      setActivePreset(DEFAULTS.preset);
     };
 
     document.getElementById("verBtn").onclick = () => {
