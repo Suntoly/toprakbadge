@@ -645,6 +645,122 @@
       opacity: 1;
       transform: translate(-50%, 0);
     }
+    /* === MOBİL UYUMLULUK DÜZELTMESİ (v3.6.1) === */
+@media (max-width: 900px) {
+  .topbar {
+    height: auto;
+    min-height: 62px;
+    padding: 10px 12px;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .brand {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .brand-title {
+    font-size: 0.94rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .brand-sub {
+    font-size: 0.7rem;
+  }
+
+  /* Mobilde klavye kısayolu gereksiz yer kaplamasın */
+  .cmd-trigger {
+    display: none;
+  }
+
+  .top-actions {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+
+  .top-actions .btn,
+  .top-actions .ver-pill {
+    padding: 6px 10px;
+    font-size: 0.76rem;
+    white-space: nowrap;
+  }
+
+  /* Sol menü mobilde yatay, taşmadan kaydırılabilir olsun */
+  .rail {
+    width: 100%;
+    flex-direction: row !important;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    justify-content: flex-start !important;
+    padding: 8px 10px !important;
+    gap: 6px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .rail-btn {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 62px;
+    height: 52px;
+    padding: 6px 10px;
+  }
+
+  /* Araç çubuğu ve tuval mobilde nefes alsın */
+  .stage {
+    padding: 12px 10px;
+    gap: 10px;
+  }
+
+  .stage-toolbar {
+    width: 100%;
+    padding: 8px;
+    gap: 6px;
+  }
+
+  .stage-toolbar .btn {
+    padding: 6px 9px;
+    font-size: 0.75rem;
+  }
+
+  .canvas-frame {
+    width: 100%;
+    max-width: 420px;
+    padding: 8px;
+    border-radius: 24px;
+  }
+
+  .preview-strip {
+    width: 100%;
+    max-width: 420px;
+    gap: 6px;
+  }
+
+  .mini-prev {
+    padding: 5px;
+    font-size: 0.62rem;
+  }
+
+  .mini-prev canvas {
+    width: 46px;
+    height: 46px;
+  }
+
+  .inspector {
+    padding: 12px;
+  }
+}
   </style>
 </head>
 <body>
