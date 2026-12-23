@@ -3,9 +3,12 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ToprakBadge Studio OS v3.5 — By Toprak Özgeç</title>
+  <title>ToprakBadge Studio OS v3.6 — By Toprak Özgeç</title>
   <meta name="description" content="ToprakBadge Studio OS: Dairesel rozet, avatar ve kimlik stüdyosu. By Toprak Özgeç." />
   <meta name="theme-color" content="#d9b44a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ToprakBadge" />
   <meta property="og:title" content="ToprakBadge Studio OS — By Toprak Özgeç" />
   <meta property="og:description" content="Kavisli yazı, metalik halka, filtreler, JSON proje kaydı ve HD PNG dışa aktarım." />
   <meta property="og:type" content="website" />
@@ -15,8 +18,8 @@
     :root {
       --bg: #07060d;
       --rail: #0d0a18;
-      --panel: rgba(20, 15, 36, 0.82);
-      --panel-strong: rgba(29, 21, 51, 0.94);
+      --panel: rgba(20, 15, 36, 0.84);
+      --panel-strong: rgba(29, 21, 51, 0.95);
       --gold: #d9b44a;
       --gold-2: #ffe594;
       --accent: #8b5cf6;
@@ -26,6 +29,7 @@
       --line: rgba(255, 255, 255, 0.09);
       --gold-line: rgba(217, 180, 74, 0.36);
       --danger: #fb7185;
+      --ok: #34d399;
     }
 
     * {
@@ -87,7 +91,6 @@
     .brand-title {
       font-weight: 800;
       font-size: 1rem;
-      letter-spacing: 0.01em;
     }
 
     .brand-sub {
@@ -137,6 +140,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      text-decoration: none;
     }
 
     .btn:hover:not(:disabled) {
@@ -154,6 +158,12 @@
       color: #110c1b;
       border-color: transparent;
       font-weight: 700;
+    }
+
+    .btn.accent {
+      background: rgba(34, 211, 238, 0.14);
+      border-color: rgba(34, 211, 238, 0.4);
+      color: #a5f3fc;
     }
 
     .btn.ghost-danger {
@@ -176,7 +186,7 @@
     .shell {
       flex: 1;
       display: grid;
-      grid-template-columns: 78px minmax(320px, 1fr) 372px;
+      grid-template-columns: 78px minmax(320px, 1fr) 378px;
       min-height: calc(100vh - 62px);
     }
 
@@ -404,7 +414,9 @@
     }
 
     input[type="text"],
-    select {
+    input[type="email"],
+    select,
+    textarea {
       width: 100%;
       padding: 9px 11px;
       border-radius: 10px;
@@ -412,6 +424,12 @@
       background: rgba(7, 6, 13, 0.78);
       color: var(--text);
       font-size: 0.86rem;
+      font-family: inherit;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 82px;
     }
 
     input[type="range"] {
@@ -517,6 +535,13 @@
       font-size: 0.72rem;
     }
 
+    .note-box {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.45;
+      margin: 6px 0 0;
+    }
+
     .reset-footer-btn {
       width: 100%;
       justify-content: center;
@@ -526,7 +551,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.65);
+      background: rgba(0, 0, 0, 0.68);
       backdrop-filter: blur(6px);
       display: none;
       place-items: center;
@@ -539,15 +564,32 @@
     }
 
     .modal {
-      width: min(520px, 100%);
+      width: min(540px, 100%);
       background: #140f24;
       border: 1px solid var(--gold-line);
       border-radius: 18px;
       overflow: hidden;
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72);
     }
 
-    .modal input {
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      font-weight: 700;
+      color: var(--gold-2);
+    }
+
+    .modal-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal input.cmd-search {
       width: 100%;
       border: 0;
       border-bottom: 1px solid var(--line);
@@ -611,7 +653,7 @@
       <div class="brand-mark">TB</div>
       <div>
         <div class="brand-title">ToprakBadge Studio OS</div>
-        <div class="brand-sub">By Toprak Özgeç • v3.5 Suite</div>
+        <div class="brand-sub">By Toprak Özgeç • v3.6 Suite</div>
       </div>
     </div>
 
@@ -627,11 +669,11 @@
         Görsel
         <input id="photoInput" type="file" accept="image/*" hidden />
       </label>
-      <button class="btn" id="installBtn" type="button" style="display:none;">Yükle</button>
+      <button class="btn accent" id="downloadAppBtn" type="button">Cihaza İndir</button>
       <button class="btn" id="saveBtn" type="button">Kaydet</button>
       <button class="btn primary" id="exportBtn" type="button">PNG İndir</button>
       <button class="btn ghost-danger" id="resetTopBtn" type="button">Sıfırla</button>
-      <div class="ver-pill" id="verBtn" title="5 kez tıkla">v3.5</div>
+      <div class="ver-pill" id="verBtn" title="5 kez tıkla">v3.6</div>
     </div>
   </header>
 
@@ -656,6 +698,10 @@
       <button class="rail-btn" data-tab="projects" type="button">
         <svg viewBox="0 0 24 24"><path d="M4 7h16v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Z" /><path d="M9 7V5a3 3 0 0 1 6 0v2" /></svg>
         <span>Projeler</span>
+      </button>
+      <button class="rail-btn" data-tab="support" type="button">
+        <svg viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v8Z" /></svg>
+        <span>Destek</span>
       </button>
     </nav>
 
@@ -822,8 +868,52 @@
         <div class="pane-head"><h2>Projeler</h2></div>
         <div class="bento">
           <label class="ctrl">Yeni Proje Adı</label>
-          <input id="projName" type="text" placeholder="Örn: Bonobo Avatar v3.5" />
+          <input id="projName" type="text" placeholder="Örn: Bonobo Avatar v3.6" />
           <div class="proj-list" id="projList"></div>
+        </div>
+      </section>
+
+      <section class="pane" id="pane-support">
+        <div class="pane-head"><h2>Destek &amp; Öneri</h2></div>
+
+        <div class="bento">
+          <div class="bento-title">Öneri / Geri Bildirim Gönder</div>
+          <label class="ctrl">Adın veya Takma Adın</label>
+          <input id="fbName" type="text" placeholder="Örn: Toprak / Suntoly" />
+
+          <label class="ctrl">E-posta (İsteğe Bağlı)</label>
+          <input id="fbEmail" type="email" placeholder="ornek@alanadi.com" />
+
+          <label class="ctrl">Konu</label>
+          <select id="fbTopic">
+            <option value="Özellik Önerisi">Özellik Önerisi</option>
+            <option value="Hata Bildirimi">Hata Bildirimi</option>
+            <option value="Tema / Şablon İsteği">Tema / Şablon İsteği</option>
+            <option value="Test / İş Birliği">Test / İş Birliği</option>
+          </select>
+
+          <label class="ctrl">Mesajın</label>
+          <textarea id="fbMessage" placeholder="Hangi halka, şablon veya özellik eklensin?"></textarea>
+
+          <div class="grid-2" style="margin-top:10px;">
+            <button class="btn primary" id="sendIssueBtn" type="button">GitHub Issue Aç</button>
+            <button class="btn" id="sendMailBtn" type="button">E-posta Taslağı</button>
+          </div>
+          <button class="btn" id="copyReportBtn" type="button" style="width:100%;justify-content:center;margin-top:8px;">
+            Raporu Kopyala (Cihaz Bilgisiyle)
+          </button>
+          <p class="note-box">
+            Gönderilen taslaklar tarayıcıda yerel olarak da saklanır; istersen doğrudan GitHub Issue veya e-posta istemcinle iletebilirsin.
+          </p>
+        </div>
+
+        <div class="bento">
+          <div class="bento-title">Resmi Kanallar &amp; Paylaşım</div>
+          <div class="grid-2">
+            <a class="btn" href="https://github.com/Suntoly/toprakbadge/issues" target="_blank" rel="noopener">GitHub Issues</a>
+            <button class="btn" id="copySiteLinkBtn" type="button">Site Linkini Kopyala</button>
+          </div>
+          <div class="proj-list" id="fbHistory"></div>
         </div>
       </section>
 
@@ -833,9 +923,29 @@
     </aside>
   </div>
 
+  <div class="modal-backdrop" id="dlModal">
+    <div class="modal">
+      <div class="modal-head">
+        <span>ToprakBadge'i Cihaza İndir</span>
+        <button class="btn" id="dlClose" type="button">Kapat</button>
+      </div>
+      <div class="modal-body">
+        <button class="btn primary" id="pwaInstallModalBtn" type="button">Android / Chrome / Edge: Uygulama Olarak Kur</button>
+        <button class="btn accent" id="offlineBundleBtn" type="button">Tüm Cihazlar İçin Çevrimdışı Dosya İndir (.html)</button>
+        <button class="btn" id="copyInstallLinkBtn" type="button">Kurulum Bağlantısını Kopyala</button>
+        <div class="bento" style="margin:0;">
+          <div class="bento-title">iPhone / iPad (Safari)</div>
+          <p class="note-box">
+            Paylaş simgesine (↑) dokun, ardından <b>Ana Ekrana Ekle</b> seçeneğini onayla. Windows/macOS'ta Edge veya Chrome adres çubuğundaki yükle simgesini kullanabilirsin.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="cmdModal">
     <div class="modal">
-      <input id="cmdSearch" type="text" placeholder="Komut ara..." />
+      <input class="cmd-search" id="cmdSearch" type="text" placeholder="Komut ara..." />
       <div class="cmd-items" id="cmdList"></div>
     </div>
   </div>
@@ -843,7 +953,11 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "toprakbadge_os_v35";
+    const STORAGE_KEY = "toprakbadge_os_v36";
+    const FB_KEY = "toprakbadge_feedback_v36";
+    const SITE_URL = "https://suntoly.github.io/toprakbadge/";
+    const SUPPORT_EMAIL = "toprakbadge-support@example.com";
+
     const TEMPLATES = [
       {
         name: "Toprak Signature",
@@ -896,11 +1010,36 @@
     const ctx = canvas.getContext("2d");
 
     const ctrls = [
-      "topText", "bottomText", "fontFamily", "fontSize", "letterSpacing",
-      "centerBadge", "centerTag", "ringStyle", "ringWidth", "innerRing",
-      "cRing", "cText", "cBg1", "cBg2", "exportRes", "imgScale", "imgRotate",
-      "maskShape", "brightness", "contrast", "saturate", "vignette",
-      "lBg", "lImg", "lInner", "lRing", "lText", "lCenter", "lStamp", "stampText"
+      "topText",
+      "bottomText",
+      "fontFamily",
+      "fontSize",
+      "letterSpacing",
+      "centerBadge",
+      "centerTag",
+      "ringStyle",
+      "ringWidth",
+      "innerRing",
+      "cRing",
+      "cText",
+      "cBg1",
+      "cBg2",
+      "exportRes",
+      "imgScale",
+      "imgRotate",
+      "maskShape",
+      "brightness",
+      "contrast",
+      "saturate",
+      "vignette",
+      "lBg",
+      "lImg",
+      "lInner",
+      "lRing",
+      "lText",
+      "lCenter",
+      "lStamp",
+      "stampText"
     ];
 
     let userImg = null;
@@ -913,37 +1052,46 @@
     let histIdx = -1;
     let lockHist = false;
     let taps = 0;
+    let deferredPrompt = null;
 
     function toast(msg) {
       const el = $("toast");
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.remove("show"), 1900);
+      toast._t = setTimeout(() => el.classList.remove("show"), 2000);
     }
 
     function readState() {
-      const s = { imgOffset: { ...imgOffset }, flipH };
+      const state = {
+        imgOffset: { ...imgOffset },
+        flipH: flipH
+      };
       ctrls.forEach((id) => {
         const el = $(id);
-        s[id] = el.type === "checkbox" ? el.checked : el.value;
+        state[id] = el.type === "checkbox" ? el.checked : el.value;
       });
-      return s;
+      return state;
     }
 
-    function applyState(s, push = true) {
+    function applyState(state, push = true) {
       lockHist = true;
       ctrls.forEach((id) => {
-        if (!(id in s)) return;
+        if (!(id in state)) return;
         const el = $(id);
-        if (el.type === "checkbox") el.checked = Boolean(s[id]);
-        else el.value = s[id];
+        if (el.type === "checkbox") {
+          el.checked = Boolean(state[id]);
+        } else {
+          el.value = state[id];
+        }
       });
-      imgOffset = { ...(s.imgOffset || { x: 0, y: 0 }) };
-      flipH = Boolean(s.flipH);
+      imgOffset = { ...(state.imgOffset || { x: 0, y: 0 }) };
+      flipH = Boolean(state.flipH);
       lockHist = false;
       draw();
-      if (push) pushHistory();
+      if (push) {
+        pushHistory();
+      }
     }
 
     function pushHistory() {
@@ -1323,7 +1471,7 @@
       const blob = new Blob([JSON.stringify(readState(), null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "toprakbadge-v35.json";
+      a.download = "toprakbadge-v36.json";
       a.click();
       toast("JSON dışa aktarıldı");
     };
@@ -1419,18 +1567,115 @@
       taps++;
       if (taps >= 5) {
         taps = 0;
-        alert("ToprakBadge Studio OS v3.5 — By Toprak Özgeç\nTam sürüm kilidi açıldı!");
+        alert("ToprakBadge Studio OS v3.6 — By Toprak Özgeç");
       }
     };
 
+    $("downloadAppBtn").onclick = () => {
+      $("dlModal").classList.add("open");
+    };
+
+    $("dlClose").onclick = () => {
+      $("dlModal").classList.remove("open");
+    };
+
+    $("dlModal").onclick = (e) => {
+      if (e.target === $("dlModal")) {
+        $("dlModal").classList.remove("open");
+      }
+    };
+
+    $("pwaInstallModalBtn").onclick = async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt = null;
+        $("dlModal").classList.remove("open");
+        toast("Uygulama kurulumu başlatıldı");
+      } else {
+        toast("Tarayıcı menüsünden 'Ana Ekrana Ekle / Yükle' seçebilirsin");
+      }
+    };
+
+    $("offlineBundleBtn").onclick = () => {
+      const html = "<!doctype html>\n" + document.documentElement.outerHTML;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+      a.download = "ToprakBadge-Studio-OS-v3.6.html";
+      a.click();
+      toast("Çevrimdışı uygulama dosyası indirildi");
+    };
+
+    $("copyInstallLinkBtn").onclick = () => {
+      navigator.clipboard?.writeText(SITE_URL).then(() => toast("Kurulum linki kopyalandı"));
+    };
+
+    function buildReportText() {
+      const name = $("fbName").value.trim() || "Anonim";
+      const email = $("fbEmail").value.trim() || "Belirtilmedi";
+      const topic = $("fbTopic").value;
+      const msg = $("fbMessage").value.trim() || "Öneri/geri bildirim metni.";
+      return [
+        `[ToprakBadge Studio OS v3.6 - ${topic}]`,
+        `Gönderen: ${name} (${email})`,
+        `Site: ${SITE_URL}`,
+        `Cihaz: ${navigator.platform || "Bilinmiyor"} | ${window.innerWidth}×${window.innerHeight}`,
+        `Mesaj: ${msg}`
+      ].join("\n");
+    }
+
+    function saveFeedbackLocal(topic, msg) {
+      const list = JSON.parse(localStorage.getItem(FB_KEY) || "[]");
+      list.unshift({ topic, msg: msg.slice(0, 80), date: new Date().toLocaleDateString("tr-TR") });
+      localStorage.setItem(FB_KEY, JSON.stringify(list.slice(0, 8)));
+      renderFeedback();
+    }
+
+    function renderFeedback() {
+      const list = $("fbHistory");
+      const items = JSON.parse(localStorage.getItem(FB_KEY) || "[]");
+      list.innerHTML = items.length ? "" : '<div class="note-box">Henüz kayıtlı geri bildirim taslağı yok.</div>';
+      items.forEach((it) => {
+        const row = document.createElement("div");
+        row.className = "proj-card";
+        row.innerHTML = `<div class="proj-meta"><b>${it.topic}</b><small>${it.date} • ${it.msg}</small></div>`;
+        list.appendChild(row);
+      });
+    }
+
+    $("sendIssueBtn").onclick = () => {
+      const topic = $("fbTopic").value;
+      const body = encodeURIComponent(buildReportText());
+      const title = encodeURIComponent(`[v3.6] ${topic}`);
+      saveFeedbackLocal(topic, $("fbMessage").value || topic);
+      window.open(`https://github.com/Suntoly/toprakbadge/issues/new?title=${title}&body=${body}`, "_blank", "noopener");
+    };
+
+    $("sendMailBtn").onclick = () => {
+      const topic = $("fbTopic").value;
+      const subject = encodeURIComponent(`ToprakBadge Studio OS v3.6 - ${topic}`);
+      const body = encodeURIComponent(buildReportText());
+      saveFeedbackLocal(topic, $("fbMessage").value || topic);
+      window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`;
+    };
+
+    $("copyReportBtn").onclick = () => {
+      const txt = buildReportText();
+      saveFeedbackLocal($("fbTopic").value, $("fbMessage").value || "Rapor");
+      navigator.clipboard?.writeText(txt).then(() => toast("Rapor panoya kopyalandı"));
+    };
+
+    $("copySiteLinkBtn").onclick = () => {
+      navigator.clipboard?.writeText(SITE_URL).then(() => toast("Site linki kopyalandı"));
+    };
+
     const CMDS = [
+      ["Cihaza İndir", () => $("downloadAppBtn").click()],
       ["PNG İndir", exportPng],
       ["Otomatik Sığdır", () => $("fitCoverBtn").click()],
       ["Merkezle", () => $("centerBtn").click()],
       ["Yatay Çevir", () => $("flipHBtn").click()],
-      ["Kılavuz Aç/Kapat", () => $("guidesToggle").click()],
+      ["Destek & Öneri Sekmesi", () => document.querySelector('[data-tab="support"]').click()],
       ["Projeyi Kaydet", () => $("saveBtn").click()],
-      ["JSON Dışa Aktar", () => $("exportJsonBtn").click()],
       ["Tüm Ayarları Sıfırla", resetAll]
     ];
 
@@ -1460,7 +1705,9 @@
     $("cmdOpen").onclick = openCmd;
     $("cmdSearch").oninput = (e) => renderCmd(e.target.value);
     $("cmdModal").onclick = (e) => {
-      if (e.target === $("cmdModal")) $("cmdModal").classList.remove("open");
+      if (e.target === $("cmdModal")) {
+        $("cmdModal").classList.remove("open");
+      }
     };
 
     window.addEventListener("keydown", (e) => {
@@ -1468,22 +1715,17 @@
         e.preventDefault();
         openCmd();
       }
-      if (e.key === "Escape") $("cmdModal").classList.remove("open");
+      if (e.key === "Escape") {
+        $("cmdModal").classList.remove("open");
+        $("dlModal").classList.remove("open");
+      }
     });
 
-    let deferredPrompt = null;
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredPrompt = e;
-      $("installBtn").style.display = "";
+      $("tPwa").textContent = "Kurulabilir";
     });
-
-    $("installBtn").onclick = async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      deferredPrompt = null;
-      $("installBtn").style.display = "none";
-    };
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").then(() => {
@@ -1502,6 +1744,7 @@
     });
 
     renderProjects();
+    renderFeedback();
     draw();
     pushHistory();
   </script>
