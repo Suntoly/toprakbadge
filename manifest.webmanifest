@@ -1,0 +1,8 @@
+{
+  "name": "ToprakBadge Studio OS",
+  "short_name": "ToprakBadge",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#07060d",
+  "theme_color": "#d9b44a"
+}
