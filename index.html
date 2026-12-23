@@ -3,233 +3,525 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ToprakBadge — By Toprak Özgeç</title>
+  <title>ToprakBadge Studio — By Toprak Özgeç</title>
   <style>
     :root {
-      --bg: #0e0c15;
-      --panel: #171324;
+      --bg: #0c0914;
+      --surface: #151022;
+      --surface-2: #1f1733;
       --gold: #d4af37;
-      --text: #f4f2f8;
-      --muted: #b6aecb;
+      --gold-soft: #f5d76e;
+      --text: #f5f3fa;
+      --muted: #b5adc9;
+      --border: rgba(212, 175, 55, 0.24);
+      --danger: #e5536b;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top, #23113a, var(--bg) 60%);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 0%, #2a1446 0%, var(--bg) 60%);
       color: var(--text);
       min-height: 100vh;
-      padding: 20px;
-    }
-    .app {
-      max-width: 920px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 20px;
-      align-items: start;
-    }
-    header {
-      grid-column: 1 / -1;
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
       align-items: center;
-      border-bottom: 1px solid rgba(212,175,55,.25);
-      padding-bottom: 12px;
+      justify-content: space-between;
+      padding: 12px 18px;
+      background: rgba(15, 11, 26, 0.9);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
     }
-    .brand h1 { margin: 0; font-size: 1.4rem; color: var(--gold); }
-    .brand span { font-size: .85rem; color: var(--muted); }
-    .ver {
-      cursor: pointer;
-      font-size: .85rem;
-      color: var(--muted);
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: rgba(255,255,255,.05);
-      user-select: none;
-    }
-    .card {
-      background: var(--panel);
-      border: 1px solid rgba(212,175,55,.22);
-      border-radius: 18px;
-      padding: 18px;
-    }
-    .canvas-wrap { display: flex; justify-content: center; }
-    canvas { width: 100%; max-width: 360px; height: auto; border-radius: 16px; }
-    label { display: block; font-size: .85rem; color: var(--muted); margin: 12px 0 6px; }
-    input[type="text"], input[type="range"] { width: 100%; }
-    input[type="text"] {
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(255,255,255,.15);
-      background: #0d0a14;
+    .brand { display: flex; align-items: baseline; gap: 10px; }
+    .brand h1 { margin: 0; font-size: 1.15rem; color: var(--gold); }
+    .brand span { font-size: .8rem; color: var(--muted); }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
       color: var(--text);
-    }
-    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    .preset-btn, .action-btn {
-      border: 0;
+      padding: 7px 12px;
       border-radius: 10px;
-      padding: 10px 14px;
+      font-size: .82rem;
       font-weight: 600;
       cursor: pointer;
     }
-    .preset-btn { background: #261c3d; color: var(--text); }
-    .preset-btn.active { outline: 2px solid var(--gold); }
-    .actions { display: flex; gap: 10px; margin-top: 16px; }
-    .primary { background: var(--gold); color: #120c1d; flex: 1; }
-    .secondary { background: #261c3d; color: var(--text); }
-    .reset-btn {
+    .pill.gold { background: var(--gold); color: #120c1d; border-color: var(--gold); }
+    .pill.danger { border-color: rgba(229, 83, 107, 0.5); color: #ff9eb0; }
+    .ver {
+      cursor: pointer;
+      font-size: .78rem;
+      color: var(--gold-soft);
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid var(--border);
+      user-select: none;
+    }
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 220px minmax(300px, 1fr) 340px;
+      gap: 16px;
+      padding: 16px;
+      max-width: 1380px;
       width: 100%;
-      margin-top: 10px;
+      margin: 0 auto;
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+    }
+    .nav-list { display: flex; flex-direction: column; gap: 6px; }
+    @media (max-width: 1024px) {
+      .nav-list { flex-direction: row; flex-wrap: wrap; }
+    }
+    .nav-btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid transparent;
       background: transparent;
       color: var(--muted);
-      border: 1px solid rgba(212,175,55,.3);
+      font-weight: 600;
+      font-size: .9rem;
+      cursor: pointer;
+      text-align: left;
     }
-    .reset-btn:hover { color: var(--text); border-color: var(--gold); }
+    @media (max-width: 1024px) { .nav-btn { width: auto; } }
+    .nav-btn.active {
+      background: var(--surface-2);
+      color: var(--gold-soft);
+      border-color: var(--border);
+    }
+    .stage-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    canvas {
+      width: 100%;
+      max-width: 520px;
+      aspect-ratio: 1 / 1;
+      border-radius: 22px;
+      cursor: grab;
+      touch-action: none;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+    }
+    canvas:active { cursor: grabbing; }
+    .stage-hint {
+      font-size: .8rem;
+      color: var(--muted);
+      text-align: center;
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .tab-pane h2 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      color: var(--gold-soft);
+    }
+    label {
+      display: flex;
+      justify-content: space-between;
+      font-size: .82rem;
+      color: var(--muted);
+      margin: 11px 0 5px;
+    }
+    input[type="text"], select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #0d0916;
+      color: var(--text);
+      font-size: .9rem;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--gold); }
+    .color-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .color-box {
+      background: var(--surface-2);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 10px;
+      padding: 7px;
+      text-align: center;
+      font-size: .75rem;
+      color: var(--muted);
+    }
+    .color-box input {
+      width: 100%;
+      height: 28px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .preset-card {
+      background: var(--surface-2);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 12px;
+      padding: 10px;
+      color: var(--text);
+      font-size: .82rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+    .preset-card.active { border-color: var(--gold); outline: 1px solid var(--gold); }
+    .saved-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .saved-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: .84rem;
+    }
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: #120d1d;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: .76rem;
+      cursor: pointer;
+    }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--surface-2);
+      border: 1px solid var(--gold);
+      color: var(--gold-soft);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: .85rem;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: .2s ease;
+      pointer-events: none;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
   </style>
 </head>
 <body>
-  <div class="app">
-    <header>
-      <div class="brand">
-        <h1>ToprakBadge</h1>
-        <span>By Toprak Özgeç</span>
-      </div>
-      <div class="ver" id="verBtn" title="5 kez tıkla">v1.0.0</div>
-    </header>
-
-    <div class="card canvas-wrap">
-      <canvas id="badgeCanvas" width="1080" height="1080"></canvas>
+  <div class="topbar">
+    <div class="brand">
+      <h1>ToprakBadge Studio</h1>
+      <span>By Toprak Özgeç</span>
     </div>
-
-    <div class="card">
-      <label for="topText">Üst Yazı</label>
-      <input id="topText" type="text" value="TOPRAKBADGE" maxlength="22" />
-
-      <label for="bottomText">Alt Yazı</label>
-      <input id="bottomText" type="text" value="STUDIO" maxlength="22" />
-
-      <label>İmza Temalar</label>
-      <div class="presets" id="presets"></div>
-
-      <label for="ringWidth">Halka Kalınlığı</label>
-      <input id="ringWidth" type="range" min="16" max="88" value="42" />
-
-      <label for="imgScale">Görsel Ölçeği</label>
-      <input id="imgScale" type="range" min="0.5" max="2.5" step="0.05" value="1" />
-
-      <div class="actions">
-        <label class="action-btn secondary" style="margin:0;flex:1;text-align:center;">
-          Fotoğraf Seç
-          <input id="photoInput" type="file" accept="image/*" hidden />
-        </label>
-        <button class="action-btn primary" id="downloadBtn" type="button">1080×1080 PNG İndir</button>
-      </div>
-
-      <button class="action-btn reset-btn" id="resetBtn" type="button">Ayarları Sıfırla</button>
+    <div class="top-actions">
+      <label class="pill" style="margin:0;">
+        Görsel Yükle
+        <input id="photoInput" type="file" accept="image/*" hidden />
+      </label>
+      <button class="pill" id="saveProjectBtn" type="button">Projeyi Kaydet</button>
+      <button class="pill gold" id="downloadBtn" type="button">PNG İndir</button>
+      <button class="pill danger" id="resetBtn" type="button">Sıfırla</button>
+      <div class="ver" id="verBtn" title="5 kez tıkla">v2.0.0</div>
     </div>
   </div>
 
+  <div class="workspace">
+    <nav class="panel nav-list" aria-label="Stüdyo menüsü">
+      <button class="nav-btn active" data-tab="studio">Stüdyo</button>
+      <button class="nav-btn" data-tab="style">Görsel &amp; Filtre</button>
+      <button class="nav-btn" data-tab="templates">Şablonlar</button>
+      <button class="nav-btn" data-tab="projects">Projelerim</button>
+    </nav>
+
+    <main class="panel stage-wrap">
+      <canvas id="badgeCanvas" width="1080" height="1080"></canvas>
+      <div class="stage-hint">Görseli doğrudan canvas üzerinde sürükleyerek konumlandırabilirsin.</div>
+    </main>
+
+    <aside class="panel">
+      <section class="tab-pane active" id="tab-studio">
+        <h2>Metin &amp; Halka</h2>
+        <label for="topText">Üst Kavisli Yazı <span id="topCount">11/24</span></label>
+        <input id="topText" type="text" value="TOPRAKBADGE" maxlength="24" />
+
+        <label for="bottomText">Alt Kavisli Yazı <span id="bottomCount">6/24</span></label>
+        <input id="bottomText" type="text" value="STUDIO" maxlength="24" />
+
+        <label for="fontSelect">Yazı Tipi</label>
+        <select id="fontSelect">
+          <option value="system-ui, -apple-system, sans-serif">Modern Sans</option>
+          <option value="Georgia, 'Times New Roman', serif">Klasik Serif</option>
+          <option value="ui-monospace, Consolas, monospace">Teknik Mono</option>
+        </select>
+
+        <label for="fontSize">Yazı Boyutu <span id="fontSizeVal">46px</span></label>
+        <input id="fontSize" type="range" min="28" max="68" value="46" />
+
+        <label for="ringWidth">Halka Kalınlığı <span id="ringWidthVal">44px</span></label>
+        <input id="ringWidth" type="range" min="12" max="96" value="44" />
+
+        <label for="exportSize">Dışa Aktarım Çözünürlüğü</label>
+        <select id="exportSize">
+          <option value="1080" selected>1080 × 1080 HD</option>
+          <option value="2048">2048 × 2048 Ultra</option>
+          <option value="512">512 × 512 İkon</option>
+        </select>
+
+        <div class="color-row">
+          <div class="color-box">Halka<input id="ringColor" type="color" value="#d4af37" /></div>
+          <div class="color-box">Yazı<input id="textColor" type="color" value="#f5d76e" /></div>
+          <div class="color-box">Arka Plan<input id="bgColor" type="color" value="#1b0d2e" /></div>
+        </div>
+      </section>
+
+      <section class="tab-pane" id="tab-style">
+        <h2>Görsel Konum &amp; Filtre</h2>
+        <label for="imgScale">Ölçek <span id="imgScaleVal">1.00×</span></label>
+        <input id="imgScale" type="range" min="0.4" max="3" step="0.02" value="1" />
+
+        <label for="imgRotate">Döndürme <span id="imgRotateVal">0°</span></label>
+        <input id="imgRotate" type="range" min="-180" max="180" value="0" />
+
+        <label for="brightness">Parlaklık <span id="brightnessVal">100%</span></label>
+        <input id="brightness" type="range" min="50" max="150" value="100" />
+
+        <label for="contrast">Kontrast <span id="contrastVal">100%</span></label>
+        <input id="contrast" type="range" min="50" max="160" value="100" />
+
+        <label for="vignette">Vinyet Gölgesi <span id="vignetteVal">35%</span></label>
+        <input id="vignette" type="range" min="0" max="90" value="35" />
+
+        <div class="grid-2">
+          <button class="preset-card" id="centerImgBtn" type="button">Ortala</button>
+          <button class="preset-card" id="clearImgBtn" type="button">Görseli Kaldır</button>
+        </div>
+      </section>
+
+      <section class="tab-pane" id="tab-templates">
+        <h2>Hazır İmza Şablonları</h2>
+        <div class="grid-2" id="templateGrid"></div>
+      </section>
+
+      <section class="tab-pane" id="tab-projects">
+        <h2>Kaydedilen Projeler</h2>
+        <input id="projectName" type="text" placeholder="Proje adı (ör. Profil v2)" />
+        <div class="saved-list" id="savedList"></div>
+      </section>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
   <script>
-    const PRESETS = [
-      { name: "Toprak Signature", bgInner: "#12081f", bgOuter: "#23113a", ring: "#d4af37", text: "#f5d76e" },
-      { name: "White & Gold", bgInner: "#ffffff", bgOuter: "#f4f1ea", ring: "#c9a227", text: "#8c6d1f" },
-      { name: "Obsidian Gold", bgInner: "#0b0b0d", bgOuter: "#1a1a1d", ring: "#ffd166", text: "#ffe599" },
-      { name: "Neon Cyber", bgInner: "#030b14", bgOuter: "#071b2e", ring: "#00f0ff", text: "#9df7ff" }
+    const STORAGE_KEY = "toprakbadge_projects_v2";
+    const TEMPLATES = [
+      { name: "Toprak Signature", top: "TOPRAKBADGE", bottom: "BY TOPRAK ÖZGEÇ", ring: "#d4af37", text: "#f5d76e", bg: "#1b0d2e", ringWidth: 44 },
+      { name: "White & Gold", top: "BONOBO CLUB", bottom: "EDITION", ring: "#c9a227", text: "#7a5b14", bg: "#f6f3ec", ringWidth: 40 },
+      { name: "Obsidian Gold", top: "SUNTOLY", bottom: "ARCHIVE", ring: "#ffd166", text: "#ffe8a3", bg: "#0d0d10", ringWidth: 52 },
+      { name: "Neon Cyber", top: "ODAK STUDIO", bottom: "LIVE 2026", ring: "#00f0ff", text: "#a9fbff", bg: "#07182b", ringWidth: 38 }
     ];
-
-    const DEFAULTS = {
-      topText: "TOPRAKBADGE",
-      bottomText: "STUDIO",
-      preset: 0,
-      ringWidth: 42,
-      imgScale: 1
-    };
-
-    let activePreset = DEFAULTS.preset;
-    let userImg = null;
-    let taps = 0;
 
     const canvas = document.getElementById("badgeCanvas");
     const ctx = canvas.getContext("2d");
+    const photoInput = document.getElementById("photoInput");
     const topInput = document.getElementById("topText");
     const bottomInput = document.getElementById("bottomText");
-    const ringInput = document.getElementById("ringWidth");
-    const scaleInput = document.getElementById("imgScale");
-    const photoInput = document.getElementById("photoInput");
-    const presetsEl = document.getElementById("presets");
+    const fontSelect = document.getElementById("fontSelect");
+    const fontSizeInput = document.getElementById("fontSize");
+    const ringWidthInput = document.getElementById("ringWidth");
+    const exportSizeSelect = document.getElementById("exportSize");
+    const ringColorInput = document.getElementById("ringColor");
+    const textColorInput = document.getElementById("textColor");
+    const bgColorInput = document.getElementById("bgColor");
+    const imgScaleInput = document.getElementById("imgScale");
+    const imgRotateInput = document.getElementById("imgRotate");
+    const brightnessInput = document.getElementById("brightness");
+    const contrastInput = document.getElementById("contrast");
+    const vignetteInput = document.getElementById("vignette");
 
-    function setActivePreset(index) {
-      activePreset = index;
-      document.querySelectorAll(".preset-btn").forEach((el, idx) => el.classList.toggle("active", idx === index));
-      draw();
+    let userImg = null;
+    let imgOffset = { x: 0, y: 0 };
+    let dragging = false;
+    let dragStart = { x: 0, y: 0 };
+    let activeTemplate = 0;
+    let taps = 0;
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(showToast._tm);
+      showToast._tm = setTimeout(() => t.classList.remove("show"), 2000);
     }
 
-    PRESETS.forEach((p, i) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "preset-btn" + (i === 0 ? " active" : "");
-      btn.textContent = p.name;
-      btn.onclick = () => setActivePreset(i);
-      presetsEl.appendChild(btn);
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      };
     });
 
-    function drawArcText(text, radius, isTop, color) {
+    const templateGrid = document.getElementById("templateGrid");
+    TEMPLATES.forEach((tpl, i) => {
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = "preset-card" + (i === 0 ? " active" : "");
+      el.innerHTML = `<div style="color:${tpl.ring}">● ${tpl.name}</div><small style="color:var(--muted)">${tpl.top}</small>`;
+      el.onclick = () => {
+        activeTemplate = i;
+        document.querySelectorAll("#templateGrid .preset-card").forEach((c, idx) => c.classList.toggle("active", idx === i));
+        topInput.value = tpl.top;
+        bottomInput.value = tpl.bottom;
+        ringColorInput.value = tpl.ring;
+        textColorInput.value = tpl.text;
+        bgColorInput.value = tpl.bg;
+        ringWidthInput.value = tpl.ringWidth;
+        draw();
+        showToast(tpl.name + " uygulandı");
+      };
+      templateGrid.appendChild(el);
+    });
+
+    function drawArcText(targetCtx, size, text, radius, isTop, color, fontSize, fontFamily) {
       const chars = [...text.toUpperCase()];
       if (!chars.length) return;
-      ctx.save();
-      ctx.fillStyle = color;
-      ctx.font = "700 46px system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      const step = 0.125;
+      const cx = size / 2;
+      const cy = size / 2;
+      targetCtx.save();
+      targetCtx.fillStyle = color;
+      targetCtx.font = `700 ${fontSize}px ${fontFamily}`;
+      targetCtx.textAlign = "center";
+      targetCtx.textBaseline = "middle";
+      const step = Math.min(0.14, (fontSize / 46) * 0.115);
       const total = step * (chars.length - 1);
       let angle = isTop ? -Math.PI / 2 - total / 2 : Math.PI / 2 + total / 2;
       for (const ch of chars) {
-        ctx.save();
-        ctx.translate(540 + radius * Math.cos(angle), 540 + radius * Math.sin(angle));
-        ctx.rotate(isTop ? angle + Math.PI / 2 : angle - Math.PI / 2);
-        ctx.fillText(ch, 0, 0);
-        ctx.restore();
+        targetCtx.save();
+        targetCtx.translate(cx + radius * Math.cos(angle), cy + radius * Math.sin(angle));
+        targetCtx.rotate(isTop ? angle + Math.PI / 2 : angle - Math.PI / 2);
+        targetCtx.fillText(ch, 0, 0);
+        targetCtx.restore();
         angle += isTop ? step : -step;
       }
-      ctx.restore();
+      targetCtx.restore();
+    }
+
+    function renderTo(targetCtx, size) {
+      const scaleFactor = size / 1080;
+      const cx = size / 2;
+      const cy = size / 2;
+      const radius = 505 * scaleFactor;
+      const ringW = Number(ringWidthInput.value) * scaleFactor;
+      const fontSize = Number(fontSizeInput.value) * scaleFactor;
+      const bg = bgColorInput.value;
+
+      targetCtx.clearRect(0, 0, size, size);
+      targetCtx.save();
+      targetCtx.beginPath();
+      targetCtx.arc(cx, cy, radius, 0, Math.PI * 2);
+      targetCtx.fillStyle = bg;
+      targetCtx.fill();
+      targetCtx.clip();
+
+      if (userImg) {
+        const s = Number(imgScaleInput.value);
+        const rot = (Number(imgRotateInput.value) * Math.PI) / 180;
+        const base = size * s;
+        targetCtx.save();
+        targetCtx.translate(cx + imgOffset.x * scaleFactor, cy + imgOffset.y * scaleFactor);
+        targetCtx.rotate(rot);
+        targetCtx.filter = `brightness(${brightnessInput.value}%) contrast(${contrastInput.value}%)`;
+        targetCtx.drawImage(userImg, -base / 2, -base / 2, base, base);
+        targetCtx.restore();
+      }
+
+      const vig = Number(vignetteInput.value) / 100;
+      if (vig > 0) {
+        const grad = targetCtx.createRadialGradient(cx, cy, radius * 0.45, cx, cy, radius);
+        grad.addColorStop(0, "rgba(0,0,0,0)");
+        grad.addColorStop(1, `rgba(0,0,0,${vig})`);
+        targetCtx.fillStyle = grad;
+        targetCtx.fillRect(0, 0, size, size);
+      }
+      targetCtx.restore();
+
+      targetCtx.beginPath();
+      targetCtx.arc(cx, cy, radius - ringW / 2, 0, Math.PI * 2);
+      targetCtx.strokeStyle = ringColorInput.value;
+      targetCtx.lineWidth = ringW;
+      targetCtx.stroke();
+
+      const textRadius = radius - ringW - 46 * scaleFactor;
+      drawArcText(targetCtx, size, topInput.value, textRadius, true, textColorInput.value, fontSize, fontSelect.value);
+      drawArcText(targetCtx, size, bottomInput.value, textRadius, false, textColorInput.value, fontSize, fontSelect.value);
+    }
+
+    function syncLabels() {
+      document.getElementById("topCount").textContent = `${topInput.value.length}/24`;
+      document.getElementById("bottomCount").textContent = `${bottomInput.value.length}/24`;
+      document.getElementById("fontSizeVal").textContent = fontSizeInput.value + "px";
+      document.getElementById("ringWidthVal").textContent = ringWidthInput.value + "px";
+      document.getElementById("imgScaleVal").textContent = Number(imgScaleInput.value).toFixed(2) + "×";
+      document.getElementById("imgRotateVal").textContent = imgRotateInput.value + "°";
+      document.getElementById("brightnessVal").textContent = brightnessInput.value + "%";
+      document.getElementById("contrastVal").textContent = contrastInput.value + "%";
+      document.getElementById("vignetteVal").textContent = vignetteInput.value + "%";
     }
 
     function draw() {
-      const p = PRESETS[activePreset];
-      const ringW = Number(ringInput.value);
-      const radius = 500;
-      ctx.clearRect(0, 0, 1080, 1080);
-
-      const grad = ctx.createRadialGradient(540, 540, 80, 540, 540, radius);
-      grad.addColorStop(0, p.bgInner);
-      grad.addColorStop(1, p.bgOuter);
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(540, 540, radius, 0, Math.PI * 2);
-      ctx.fillStyle = grad;
-      ctx.fill();
-      ctx.clip();
-
-      if (userImg) {
-        const scale = Number(scaleInput.value);
-        const size = Math.max(canvas.width, canvas.height) * scale;
-        ctx.drawImage(userImg, 540 - size / 2, 540 - size / 2, size, size);
-      }
-      ctx.restore();
-
-      ctx.beginPath();
-      ctx.arc(540, 540, radius - ringW / 2, 0, Math.PI * 2);
-      ctx.strokeStyle = p.ring;
-      ctx.lineWidth = ringW;
-      ctx.stroke();
-
-      const textRadius = radius - ringW - 52;
-      drawArcText(topInput.value, textRadius, true, p.text);
-      drawArcText(bottomInput.value, textRadius, false, p.text);
+      syncLabels();
+      renderTo(ctx, canvas.width);
     }
+
+    function toCanvasCoords(e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: ((e.clientX - rect.left) / rect.width) * 1080,
+        y: ((e.clientY - rect.top) / rect.height) * 1080
+      };
+    }
+
+    canvas.onpointerdown = (e) => {
+      if (!userImg) return;
+      dragging = true;
+      canvas.setPointerCapture(e.pointerId);
+      const pt = toCanvasCoords(e);
+      dragStart = { x: pt.x - imgOffset.x, y: pt.y - imgOffset.y };
+    };
+    canvas.onpointermove = (e) => {
+      if (!dragging) return;
+      const pt = toCanvasCoords(e);
+      imgOffset = { x: pt.x - dragStart.x, y: pt.y - dragStart.y };
+      draw();
+    };
+    canvas.onpointerup = () => { dragging = false; };
 
     photoInput.onchange = (e) => {
       const file = e.target.files?.[0];
@@ -237,38 +529,135 @@
       const reader = new FileReader();
       reader.onload = () => {
         const img = new Image();
-        img.onload = () => { userImg = img; draw(); };
+        img.onload = () => { userImg = img; imgOffset = { x: 0, y: 0 }; draw(); showToast("Görsel yüklendi"); };
         img.src = reader.result;
       };
       reader.readAsDataURL(file);
     };
 
+    document.getElementById("centerImgBtn").onclick = () => { imgOffset = { x: 0, y: 0 }; draw(); };
+    document.getElementById("clearImgBtn").onclick = () => { userImg = null; photoInput.value = ""; draw(); };
+
     document.getElementById("downloadBtn").onclick = () => {
+      const size = Number(exportSizeSelect.value);
+      const out = document.createElement("canvas");
+      out.width = size;
+      out.height = size;
+      renderTo(out.getContext("2d"), size);
       const a = document.createElement("a");
-      a.download = "ToprakBadge-1080.png";
-      a.href = canvas.toDataURL("image/png");
+      a.download = `ToprakBadge-${size}.png`;
+      a.href = out.toDataURL("image/png");
       a.click();
+      showToast(`${size}×${size} PNG indirildi`);
+    };
+
+    function getState() {
+      return {
+        top: topInput.value,
+        bottom: bottomInput.value,
+        font: fontSelect.value,
+        fontSize: fontSizeInput.value,
+        ringWidth: ringWidthInput.value,
+        ringColor: ringColorInput.value,
+        textColor: textColorInput.value,
+        bgColor: bgColorInput.value,
+        imgScale: imgScaleInput.value,
+        imgRotate: imgRotateInput.value,
+        brightness: brightnessInput.value,
+        contrast: contrastInput.value,
+        vignette: vignetteInput.value,
+        imgOffset
+      };
+    }
+
+    function applyState(s) {
+      topInput.value = s.top;
+      bottomInput.value = s.bottom;
+      fontSelect.value = s.font;
+      fontSizeInput.value = s.fontSize;
+      ringWidthInput.value = s.ringWidth;
+      ringColorInput.value = s.ringColor;
+      textColorInput.value = s.textColor;
+      bgColorInput.value = s.bgColor;
+      imgScaleInput.value = s.imgScale;
+      imgRotateInput.value = s.imgRotate;
+      brightnessInput.value = s.brightness;
+      contrastInput.value = s.contrast;
+      vignetteInput.value = s.vignette;
+      imgOffset = s.imgOffset || { x: 0, y: 0 };
+      draw();
+    }
+
+    function loadProjects() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    }
+
+    function renderProjects() {
+      const list = document.getElementById("savedList");
+      const items = loadProjects();
+      list.innerHTML = items.length ? "" : '<div class="stage-hint">Henüz kayıtlı proje yok.</div>';
+      items.forEach((p, idx) => {
+        const row = document.createElement("div");
+        row.className = "saved-item";
+        row.innerHTML = `<span>${p.name}</span><div><button class="mini-btn" data-load="${idx}">Aç</button> <button class="mini-btn" data-del="${idx}">Sil</button></div>`;
+        row.querySelector("[data-load]").onclick = () => { applyState(p.state); showToast("Proje yüklendi"); };
+        row.querySelector("[data-del]").onclick = () => {
+          const next = loadProjects().filter((_, i) => i !== idx);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+          renderProjects();
+        };
+        list.appendChild(row);
+      });
+    }
+
+    document.getElementById("saveProjectBtn").onclick = () => {
+      const nameInput = document.getElementById("projectName");
+      const name = (nameInput.value || topInput.value || "Rozet").trim();
+      const items = loadProjects();
+      items.unshift({ name, state: getState() });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(0, 12)));
+      nameInput.value = "";
+      renderProjects();
+      showToast("Proje kaydedildi");
     };
 
     document.getElementById("resetBtn").onclick = () => {
-      topInput.value = DEFAULTS.topText;
-      bottomInput.value = DEFAULTS.bottomText;
-      ringInput.value = DEFAULTS.ringWidth;
-      scaleInput.value = DEFAULTS.imgScale;
-      photoInput.value = "";
+      applyState({
+        top: TEMPLATES[0].top,
+        bottom: TEMPLATES[0].bottom,
+        font: "system-ui, -apple-system, sans-serif",
+        fontSize: 46,
+        ringWidth: TEMPLATES[0].ringWidth,
+        ringColor: TEMPLATES[0].ring,
+        textColor: TEMPLATES[0].text,
+        bgColor: TEMPLATES[0].bg,
+        imgScale: 1,
+        imgRotate: 0,
+        brightness: 100,
+        contrast: 100,
+        vignette: 35,
+        imgOffset: { x: 0, y: 0 }
+      });
       userImg = null;
-      setActivePreset(DEFAULTS.preset);
+      photoInput.value = "";
+      showToast("Ayarlar sıfırlandı");
     };
 
     document.getElementById("verBtn").onclick = () => {
       taps++;
       if (taps >= 5) {
         taps = 0;
-        alert("ToprakBadge v1.0.0 — By Toprak Özgeç\nGizli notu buldun!");
+        alert("ToprakBadge Studio v2.0.0 — By Toprak Özgeç\nMenülü sürüm kilidi açıldı!");
       }
     };
 
-    [topInput, bottomInput, ringInput, scaleInput].forEach((el) => el.addEventListener("input", draw));
+    [
+      topInput, bottomInput, fontSelect, fontSizeInput, ringWidthInput,
+      ringColorInput, textColorInput, bgColorInput, imgScaleInput,
+      imgRotateInput, brightnessInput, contrastInput, vignetteInput
+    ].forEach((el) => el.addEventListener("input", draw));
+
+    renderProjects();
     draw();
   </script>
 </body>
