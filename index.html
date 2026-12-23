@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ToprakBadge — By Toprak Özgeç</title>
+  <style>
+    :root {
+      --bg: #0e0c15;
+      --panel: #171324;
+      --gold: #d4af37;
+      --text: #f4f2f8;
+      --muted: #b6aecb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #23113a, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .app {
+      max-width: 920px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+    header {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(212,175,55,.25);
+      padding-bottom: 12px;
+    }
+    .brand h1 { margin: 0; font-size: 1.4rem; color: var(--gold); }
+    .brand span { font-size: .85rem; color: var(--muted); }
+    .ver {
+      cursor: pointer;
+      font-size: .85rem;
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.05);
+      user-select: none;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid rgba(212,175,55,.22);
+      border-radius: 18px;
+      padding: 18px;
+    }
+    .canvas-wrap { display: flex; justify-content: center; }
+    canvas { width: 100%; max-width: 360px; height: auto; border-radius: 16px; }
+    label { display: block; font-size: .85rem; color: var(--muted); margin: 12px 0 6px; }
+    input[type="text"], input[type="range"] { width: 100%; }
+    input[type="text"] {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,.15);
+      background: #0d0a14;
+      color: var(--text);
+    }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .preset-btn, .action-btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .preset-btn { background: #261c3d; color: var(--text); }
+    .preset-btn.active { outline: 2px solid var(--gold); }
+    .actions { display: flex; gap: 10px; margin-top: 16px; }
+    .primary { background: var(--gold); color: #120c1d; flex: 1; }
+    .secondary { background: #261c3d; color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <h1>ToprakBadge</h1>
+        <span>By Toprak Özgeç</span>
+      </div>
+      <div class="ver" id="verBtn" title="5 kez tıkla">v1.0.0</div>
+    </header>
+
+    <div class="card canvas-wrap">
+      <canvas id="badgeCanvas" width="1080" height="1080"></canvas>
+    </div>
+
+    <div class="card">
+      <label for="topText">Üst Yazı</label>
+      <input id="topText" type="text" value="TOPRAKBADGE" maxlength="22" />
+
+      <label for="bottomText">Alt Yazı</label>
+      <input id="bottomText" type="text" value="STUDIO" maxlength="22" />
+
+      <label>İmza Temalar</label>
+      <div class="presets" id="presets"></div>
+
+      <label for="ringWidth">Halka Kalınlığı</label>
+      <input id="ringWidth" type="range" min="16" max="88" value="42" />
+
+      <label for="imgScale">Görsel Ölçeği</label>
+      <input id="imgScale" type="range" min="0.5" max="2.5" step="0.05" value="1" />
+
+      <div class="actions">
+        <label class="action-btn secondary" style="margin:0;flex:1;text-align:center;">
+          Fotoğraf Seç
+          <input id="photoInput" type="file" accept="image/*" hidden />
+        </label>
+        <button class="action-btn primary" id="downloadBtn" type="button">1080×1080 PNG İndir</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PRESETS = [
+      { name: "Toprak Signature", bgInner: "#12081f", bgOuter: "#23113a", ring: "#d4af37", text: "#f5d76e" },
+      { name: "White & Gold", bgInner: "#ffffff", bgOuter: "#f4f1ea", ring: "#c9a227", text: "#8c6d1f" },
+      { name: "Obsidian Gold", bgInner: "#0b0b0d", bgOuter: "#1a1a1d", ring: "#ffd166", text: "#ffe599" },
+      { name: "Neon Cyber", bgInner: "#030b14", bgOuter: "#071b2e", ring: "#00f0ff", text: "#9df7ff" }
+    ];
+
+    let activePreset = 0;
+    let userImg = null;
+    let taps = 0;
+
+    const canvas = document.getElementById("badgeCanvas");
+    const ctx = canvas.getContext("2d");
+    const topInput = document.getElementById("topText");
+    const bottomInput = document.getElementById("bottomText");
+    const ringInput = document.getElementById("ringWidth");
+    const scaleInput = document.getElementById("imgScale");
+    const presetsEl = document.getElementById("presets");
+
+    PRESETS.forEach((p, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "preset-btn" + (i === 0 ? " active" : "");
+      btn.textContent = p.name;
+      btn.onclick = () => {
+        activePreset = i;
+        document.querySelectorAll(".preset-btn").forEach((el, idx) => el.classList.toggle("active", idx === i));
+        draw();
+      };
+      presetsEl.appendChild(btn);
+    });
+
+    function drawArcText(text, radius, isTop, color) {
+      const chars = [...text.toUpperCase()];
+      if (!chars.length) return;
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.font = "700 46px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const step = 0.125;
+      const total = step * (chars.length - 1);
+      let angle = isTop ? -Math.PI / 2 - total / 2 : Math.PI / 2 + total / 2;
+      for (const ch of chars) {
+        ctx.save();
+        ctx.translate(540 + radius * Math.cos(angle), 540 + radius * Math.sin(angle));
+        ctx.rotate(isTop ? angle + Math.PI / 2 : angle - Math.PI / 2);
+        ctx.fillText(ch, 0, 0);
+        ctx.restore();
+        angle += isTop ? step : -step;
+      }
+      ctx.restore();
+    }
+
+    function draw() {
+      const p = PRESETS[activePreset];
+      const ringW = Number(ringInput.value);
+      const radius = 500;
+      ctx.clearRect(0, 0, 1080, 1080);
+
+      const grad = ctx.createRadialGradient(540, 540, 80, 540, 540, radius);
+      grad.addColorStop(0, p.bgInner);
+      grad.addColorStop(1, p.bgOuter);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(540, 540, radius, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.clip();
+
+      if (userImg) {
+        const scale = Number(scaleInput.value);
+        const size = Math.max(canvas.width, canvas.height) * scale;
+        ctx.drawImage(userImg, 540 - size / 2, 540 - size / 2, size, size);
+      }
+      ctx.restore();
+
+      ctx.beginPath();
+      ctx.arc(540, 540, radius - ringW / 2, 0, Math.PI * 2);
+      ctx.strokeStyle = p.ring;
+      ctx.lineWidth = ringW;
+      ctx.stroke();
+
+      const textRadius = radius - ringW - 52;
+      drawArcText(topInput.value, textRadius, true, p.text);
+      drawArcText(bottomInput.value, textRadius, false, p.text);
+    }
+
+    document.getElementById("photoInput").onchange = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => { userImg = img; draw(); };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    document.getElementById("downloadBtn").onclick = () => {
+      const a = document.createElement("a");
+      a.download = "ToprakBadge-1080.png";
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+    };
+
+    document.getElementById("verBtn").onclick = () => {
+      taps++;
+      if (taps >= 5) {
+        taps = 0;
+        alert("ToprakBadge v1.0.0 — By Toprak Özgeç\nGizli notu buldun!");
+      }
+    };
+
+    [topInput, bottomInput, ringInput, scaleInput].forEach((el) => el.addEventListener("input", draw));
+    draw();
+  </script>
+</body>
+</html>
